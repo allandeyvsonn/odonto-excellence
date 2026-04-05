@@ -1,0 +1,187 @@
+/* ─────────────────────────────────────────────
+   Services — Apple-premium light editorial
+   ───────────────────────────────────────────── */
+
+.services {
+  padding: 120px 0;
+  background-color: #ffffff;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 64px;
+}
+
+/* ─── Header ─── */
+
+.header {
+  text-align: center;
+  margin-bottom: 80px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 8px 16px;
+  border-radius: 4px;
+  color: var(--color-text-light);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  font-family: 'Inter', sans-serif;
+}
+
+.badgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.titleWrapper {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+  line-height: 1;
+}
+
+.titleLight {
+  display: block;
+  font-size: clamp(30px, 3.5vw, 48px);
+  font-weight: 300;
+  color: rgba(26, 26, 46, 0.55);
+  font-family: 'Inter', sans-serif;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.titleHighlight {
+  display: block;
+  font-size: clamp(34px, 4vw, 54px);
+  font-weight: 700;
+  font-style: italic;
+  font-family: 'Playfair Display', serif;
+  color: var(--color-primary);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: var(--color-text-light);
+  line-height: 1.75;
+  font-family: 'DM Sans', sans-serif;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* ─── Grid ─── */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ─── Card ─── */
+
+.card {
+  background: var(--color-background-alt);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px;
+  transition:
+    transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    border-color 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: rgba(0, 196, 161, 0.15);
+}
+
+.iconWrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.cardTitle {
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  font-family: 'Inter', sans-serif;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+.cardDescription {
+  color: var(--color-text-light);
+  font-size: 15px;
+  line-height: 1.75;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 1100px) {
+  .container {
+    padding: 0 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .services {
+    padding: 80px 0;
+  }
+
+  .container {
+    padding: 0 24px;
+  }
+
+  .header {
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    margin-bottom: 20px;
+  }
+
+  .card {
+    padding: 32px 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .services {
+    padding: 64px 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
