@@ -51,10 +51,10 @@ const Counter = ({
 
 export default function About() {
   const stats = [
-    { value: 15, suffix: '+', label: 'Anos de experiÃªncia' },
+    { value: 15, suffix: '+', label: 'Anos de experiência' },
     { value: 2000, suffix: '+', label: 'Pacientes atendidos' },
     { value: 5000, suffix: '+', label: 'Procedimentos realizados' },
-    { value: 4, suffix: '.9 â­', label: 'AvaliaÃ§Ã£o no Google' },
+    { value: 4, suffix: '.9 ★', label: 'Avaliação no Google' },
   ];
 
   const titleLightRef = useRef<HTMLSpanElement>(null);
@@ -113,7 +113,7 @@ export default function About() {
           <div>
             <h2 className={styles.titleWrapper}>
               <span ref={titleLightRef} className={`${styles.titleLight} anim-hidden`}>
-                ExcelÃªncia em cada
+                Excelência em cada
               </span>
               <span ref={titleHighlightRef} className={`${styles.titleHighlight} anim-hidden`}>
                 <Typewriter
@@ -130,13 +130,13 @@ export default function About() {
 
             <div ref={textContentRef} className="anim-hidden">
               <p className={styles.description}>
-                A Odonto Excellence nasceu com o propÃ³sito de transformar vidas atravÃ©s do
-                sorriso. Nossa clÃ­nica une tecnologia de ponta, ambiente acolhedor e uma equipe de
+                A Odonto Excellence nasceu com o propósito de transformar vidas através do sorriso.
+                Nossa clínica une tecnologia de ponta, ambiente acolhedor e uma equipe de
                 especialistas altamente qualificados.
               </p>
               <p className={styles.description}>
-                Acreditamos que cada paciente Ã© Ãºnico, por isso oferecemos um atendimento
-                personalizado desde a primeira consulta atÃ© o acompanhamento pÃ³s-tratamento.
+                Acreditamos que cada paciente é único, por isso oferecemos um atendimento
+                personalizado desde a primeira consulta até o acompanhamento pós-tratamento.
               </p>
 
               <motion.a
@@ -145,7 +145,7 @@ export default function About() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
               >
-                Agendar AvaliaÃ§Ã£o
+                Agendar Avaliação
               </motion.a>
             </div>
           </div>

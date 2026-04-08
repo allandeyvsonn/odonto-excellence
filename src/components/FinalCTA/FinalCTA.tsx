@@ -12,7 +12,7 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
-const trust = ['AvaliaÃ§Ã£o 100% gratuita', 'Sem compromisso', '+2.000 pacientes atendidos'];
+const trust = ['Avaliação 100% gratuita', 'Sem compromisso', '+2.000 pacientes atendidos'];
 
 export default function FinalCTA() {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -81,7 +81,7 @@ export default function FinalCTA() {
             <em>seu sorriso?</em>
           </h2>
           <p ref={descRef} className={`${styles.description} anim-hidden`}>
-            Agende sua avaliaÃ§Ã£o gratuita e descubra como podemos criar o sorriso que vocÃª sempre
+            Agende sua avaliação gratuita e descubra como podemos criar o sorriso que você sempre
             sonhou com tecnologia de ponta e conforto total.
           </p>
 
@@ -125,7 +125,7 @@ export default function FinalCTA() {
               whileTap={{ scale: 0.97 }}
             >
               <Phone size={18} />
-              Ligar para a ClÃ­nica
+              Ligar para a Clínica
             </motion.a>
 
             <p className={styles.cardNote}>Respondemos em menos de 1 hora</p>

@@ -12,7 +12,7 @@ const BRAND_PARTNERS = [
   'Ortodontia',
   'Periodontia',
   'Endodontia',
-  'EstÃ©tica Dental',
+  'Estética Dental',
 ];
 
 export default function Hero() {
@@ -92,7 +92,7 @@ export default function Hero() {
           >
             <img
               src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
-              alt="Paciente sorrindo no consultÃ³rio OdontoExcellence"
+              alt="Paciente sorrindo no consultório OdontoExcellence"
               className={styles.heroImage}
               referrerPolicy="no-referrer"
             />
@@ -121,7 +121,7 @@ export default function Hero() {
           </span>
           <span ref={line3Ref} className={`${styles.lineBold} anim-hidden`}>
             <Typewriter
-              text="comeÃ§a aqui"
+              text="começa aqui"
               speed={45}
               trigger={typewriterTrigger}
               onComplete={handleTypewriterComplete}
@@ -130,13 +130,13 @@ export default function Hero() {
         </h1>
 
         <p ref={subtitleRef} className={`${styles.subtitle} anim-hidden`}>
-          Especialistas em implantes dentÃ¡rios e lentes de contato com tecnologia de ponta para
+          Especialistas em implantes dentários e lentes de contato com tecnologia de ponta para
           transformar sua autoestima.
         </p>
 
         <div ref={actionsRef} className={`${styles.actions} anim-hidden`}>
           <a href="https://wa.me/5511999999999" className={styles.primaryBtn}>
-            Agendar avaliaÃ§Ã£o
+            Agendar avaliação
           </a>
           <a href="#servicos" className={styles.secondaryBtn}>
             Ver tratamentos

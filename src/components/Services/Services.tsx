@@ -9,30 +9,30 @@ export default function Services() {
   const services = [
     {
       id: 1,
-      title: 'Implantes DentÃ¡rios',
+      title: 'Implantes Dentários',
       description:
-        'Recupere sua funÃ§Ã£o mastigatÃ³ria e estÃ©tica com implantes de titÃ¢nio de alta precisÃ£o e durabilidade.',
+        'Recupere sua função mastigatória e estética com implantes de titânio de alta precisão e durabilidade.',
       icon: <ShieldCheck size={24} />,
     },
     {
       id: 2,
       title: 'Lentes de Contato',
       description:
-        'Facetas ultrafinas de porcelana para corrigir cor, formato e alinhamento em poucas sessÃµes.',
+        'Facetas ultrafinas de porcelana para corrigir cor, formato e alinhamento em poucas sessões.',
       icon: <Sparkles size={24} />,
     },
     {
       id: 3,
       title: 'Clareamento a Laser',
       description:
-        'Dentes mais brancos e brilhantes com tecnologia segura que nÃ£o causa sensibilidade.',
+        'Dentes mais brancos e brilhantes com tecnologia segura que não causa sensibilidade.',
       icon: <Smile size={24} />,
     },
     {
       id: 4,
-      title: 'Ortodontia InvisÃ­vel',
+      title: 'Ortodontia Invisível',
       description:
-        'Alinhadores transparentes sob medida para um tratamento discreto, rÃ¡pido e confortÃ¡vel.',
+        'Alinhadores transparentes sob medida para um tratamento discreto, rápido e confortável.',
       icon: <Stethoscope size={24} />,
     },
   ];
@@ -85,7 +85,7 @@ export default function Services() {
             </span>
             <span ref={titleHighlightRef} className={`${styles.titleHighlight} anim-hidden`}>
               <Typewriter
-                text="ExcelÃªncia"
+                text="Excelência"
                 speed={45}
                 trigger={typewriterTrigger}
                 onComplete={handleTypewriterComplete}
@@ -94,7 +94,7 @@ export default function Services() {
           </h2>
 
           <p ref={subtitleRef} className={`${styles.subtitle} anim-hidden`}>
-            Oferecemos as soluÃ§Ãµes mais modernas da odontologia estÃ©tica e reabilitadora para
+            Oferecemos as soluções mais modernas da odontologia estética e reabilitadora para
             transformar o seu sorriso.
           </p>
         </div>

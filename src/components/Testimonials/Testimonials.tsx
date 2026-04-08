@@ -10,7 +10,7 @@ export default function Testimonials() {
     {
       id: 1,
       name: 'Mariana Silva',
-      text: 'Fiz minhas lentes de contato e o resultado superou todas as expectativas. A equipe Ã© super atenciosa e o ambiente Ã© maravilhoso.',
+      text: 'Fiz minhas lentes de contato e o resultado superou todas as expectativas. A equipe é super atenciosa e o ambiente é maravilhoso.',
       image:
         'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80',
       role: 'Paciente verificada',
@@ -18,7 +18,7 @@ export default function Testimonials() {
     {
       id: 2,
       name: 'Carlos Eduardo',
-      text: 'O implante foi muito mais tranquilo do que eu imaginava. Zero dor e a recuperaÃ§Ã£o foi super rÃ¡pida. Recomendo de olhos fechados!',
+      text: 'O implante foi muito mais tranquilo do que eu imaginava. Zero dor e a recuperação foi super rápida. Recomendo de olhos fechados!',
       image:
         'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80',
       role: 'Paciente verificado',
@@ -26,7 +26,7 @@ export default function Testimonials() {
     {
       id: 3,
       name: 'Ana Paula',
-      text: 'Uso o alinhador invisÃ­vel hÃ¡ 6 meses e jÃ¡ vejo muita diferenÃ§a. O melhor Ã© que ninguÃ©m percebe que estou usando aparelho.',
+      text: 'Uso o alinhador invisível há 6 meses e já vejo muita diferença. O melhor é que ninguém percebe que estou usando aparelho.',
       image:
         'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80',
       role: 'Paciente verificada',
@@ -133,7 +133,7 @@ export default function Testimonials() {
               >
                 <Quote size={32} className={styles.quoteIcon} />
                 <p className={styles.text}>{testimonials[currentIndex].text}</p>
-                <div className={styles.stars}>â˜…â˜…â˜…â˜…â˜…</div>
+                <div className={styles.stars}>★★★★★</div>
                 <div className={styles.author}>
                   <img
                     src={testimonials[currentIndex].image}
@@ -151,7 +151,7 @@ export default function Testimonials() {
             </AnimatePresence>
           </div>
 
-          <button className={styles.navBtn} onClick={handleNext} aria-label="PrÃ³ximo">
+          <button className={styles.navBtn} onClick={handleNext} aria-label="Próximo">
             <ChevronRight size={22} />
           </button>
         </div>
