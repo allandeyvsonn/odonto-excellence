@@ -1,0 +1,44 @@
+.trustBar {
+  background-color: var(--color-background-alt);
+  padding: 40px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.label {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-light);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 24px;
+}
+
+.scrollContainer {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.scrollTrack {
+  display: flex;
+  width: max-content;
+  gap: 64px;
+  padding: 0 32px;
+}
+
+.partnerItem {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: #a0a0b0;
+  white-space: nowrap;
+}

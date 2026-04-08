@@ -1,0 +1,144 @@
+.faq {
+  padding: 120px 0;
+  background-color: #ffffff;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 72px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 8px 16px;
+  border-radius: 4px;
+  color: var(--color-text-light);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  font-family: 'Inter', sans-serif;
+}
+
+.badgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: clamp(28px, 3.5vw, 44px);
+  margin-bottom: 14px;
+  color: var(--color-text);
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: var(--color-text-light);
+  line-height: 1.7;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.accordion {
+  display: flex;
+  flex-direction: column;
+}
+
+.faqItem {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.faqItem:first-child {
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.questionBtn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0;
+  text-align: left;
+  background: transparent;
+  transition: color 0.2s ease;
+}
+
+.questionBtn:hover .question {
+  color: var(--color-primary);
+}
+
+.question {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+  font-family: 'Inter', sans-serif;
+  padding-right: 24px;
+  transition: color 0.2s ease;
+  line-height: 1.4;
+}
+
+.iconWrapper {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.answerWrapper {
+  overflow: hidden;
+}
+
+.answer {
+  padding: 0 0 24px;
+  color: var(--color-text-light);
+  line-height: 1.8;
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  max-width: 90%;
+}
+
+@media (max-width: 767px) {
+  .faq {
+    padding: 80px 0;
+  }
+
+  .header {
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    margin-bottom: 20px;
+  }
+
+  .question {
+    font-size: 16px;
+  }
+
+  .questionBtn {
+    padding: 20px 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .faq {
+    padding: 64px 0;
+  }
+
+  .answer {
+    max-width: 100%;
+  }
+}
