@@ -1,6 +1,8 @@
-import { useState, useEffect, type TouchEvent } from 'react';
+import { useState, useEffect, useRef, type TouchEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Quote, ChevronLeft, ChevronRight } from 'lucide-react';
+import { gsap } from '../../lib/gsap';
+import { useScrollTimeline } from '../../hooks/useScrollTimeline';
 import styles from './Testimonials.module.css';
 
 export default function Testimonials() {
@@ -35,6 +37,11 @@ export default function Testimonials() {
   const [isHovered, setIsHovered] = useState(false);
   const [touchStartX, setTouchStartX] = useState(0);
 
+  // Refs for animated elements
+  const headerRef = useRef<HTMLDivElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (isHovered) return;
 
@@ -56,27 +63,64 @@ export default function Testimonials() {
     if (Math.abs(diff) > 50) diff > 0 ? handleNext() : handlePrev();
   };
 
+  const sectionRef = useScrollTimeline((tl) => {
+    // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
+    gsap.set(headerRef.current, { scale: 0 });
+    gsap.set(carouselRef.current, { y: 16 });
+
+    // Step 1: Header — pop-up
+    tl.to(headerRef.current, {
+      opacity: 1,
+      scale: 1,
+      duration: 0.5,
+      ease: 'back.out(1.7)',
+    });
+
+    // Step 2: Carousel — surgir
+    tl.to(
+      carouselRef.current,
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.4,
+        ease: 'power2.out',
+      },
+      '+=0.15',
+    );
+
+    // Step 3: Dots
+    tl.to(
+      dotsRef.current,
+      {
+        opacity: 1,
+        duration: 0.3,
+        ease: 'power2.out',
+      },
+      '+=0.05',
+    );
+  });
+
   return (
-    <section id="depoimentos" className={styles.testimonials}>
+    <section
+      id="depoimentos"
+      ref={sectionRef}
+      className={styles.testimonials}
+      style={{ scrollSnapAlign: 'start' }}
+    >
       <div className={styles.container}>
         {/* Header */}
-        <motion.div
-          className={styles.header}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
+        <div ref={headerRef} className={`${styles.header} anim-hidden`}>
           <div className={styles.badge}>
             <span className={styles.badgeDot} />
             <span>Depoimentos</span>
           </div>
           <h2 className={styles.title}>O que dizem nossos pacientes</h2>
-        </motion.div>
+        </div>
 
         {/* Carousel */}
         <div
-          className={styles.carouselContainer}
+          ref={carouselRef}
+          className={`${styles.carouselContainer} anim-hidden`}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           onTouchStart={handleTouchStart}
@@ -122,7 +166,7 @@ export default function Testimonials() {
         </div>
 
         {/* Dots */}
-        <div className={styles.dots}>
+        <div ref={dotsRef} className={`${styles.dots} anim-hidden`}>
           {testimonials.map((_, index) => (
             <button
               key={index}

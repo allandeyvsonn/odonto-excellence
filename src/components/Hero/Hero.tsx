@@ -1,22 +1,10 @@
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import type { MouseEvent } from 'react';
 import { motion } from 'motion/react';
+import { gsap } from '../../lib/gsap';
+import { useAppReady } from '../../App';
+import Typewriter from '../animations/Typewriter';
 import styles from './Hero.module.css';
-
-const EASE_OUT = [0.25, 0.46, 0.45, 0.94] as const;
-
-const wordVariant = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: EASE_OUT,
-      delay: 0.15 + i * 0.1,
-    },
-  }),
-};
 
 const BRAND_PARTNERS = [
   'Implantodontia',
@@ -29,6 +17,19 @@ const BRAND_PARTNERS = [
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const appReady = useAppReady();
+
+  // Refs for GSAP-animated elements
+  const line1Ref = useRef<HTMLSpanElement>(null);
+  const sorrisoRef = useRef<HTMLSpanElement>(null);
+  const line3Ref = useRef<HTMLSpanElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  // Typewriter control
+  const [typewriterTrigger, setTypewriterTrigger] = useState(false);
+  const [typewriterDone, setTypewriterDone] = useState(false);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     const rect = sectionRef.current?.getBoundingClientRect();
@@ -42,12 +43,74 @@ export default function Hero() {
     setParallax({ x: 0, y: 0 });
   }, []);
 
+  const handleTypewriterComplete = useCallback(() => {
+    setTypewriterDone(true);
+    if (timelineRef.current) {
+      timelineRef.current.resume();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!appReady) return;
+    const section = sectionRef.current;
+    const els = [
+      line1Ref.current,
+      sorrisoRef.current,
+      line3Ref.current,
+      subtitleRef.current,
+      actionsRef.current,
+    ];
+    if (!section || els.some((el) => !el)) return;
+
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isReduced) {
+      setTypewriterTrigger(true);
+      setTypewriterDone(true);
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      // Elements start hidden via CSS .anim-hidden (opacity:0).
+      // We only need gsap.set for non-opacity properties (y offset).
+      gsap.set([line1Ref.current, sorrisoRef.current], { y: 30 });
+      gsap.set([subtitleRef.current, actionsRef.current], { y: 12 });
+
+      const tl = gsap.timeline({ delay: 0.3 });
+      timelineRef.current = tl;
+
+      // Step 1: "Seu novo"
+      tl.to(line1Ref.current, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
+
+      // Step 2: "sorriso"
+      tl.to(sorrisoRef.current, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, '+=0.2');
+
+      // Step 3: "começa aqui" — show then typewriter
+      tl.to(line3Ref.current, { opacity: 1, duration: 0.01 }, '+=0.15');
+      tl.call(() => setTypewriterTrigger(true));
+      tl.addPause();
+
+      // Step 4: Subtitle
+      tl.to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '+=0.2');
+
+      // Step 5: Buttons
+      tl.to(actionsRef.current, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, '+=0.15');
+    }, section);
+
+    return () => {
+      timelineRef.current = null;
+      setTypewriterTrigger(false);
+      setTypewriterDone(false);
+      ctx.revert();
+    };
+  }, [appReady]);
+
   return (
     <section
       ref={sectionRef}
       className={styles.hero}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      style={{ scrollSnapAlign: 'start' }}
     >
       {/* ── Image Column ── */}
       <div className={styles.imageColumn}>
@@ -81,7 +144,7 @@ export default function Hero() {
           className={styles.badge}
           initial={{ opacity: 0, x: -30 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.3 }}
+          transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94], delay: 0.3 }}
         >
           <span className={styles.badgeDot} />
           <span>+ 2.000 pacientes atendidos</span>
@@ -89,75 +152,39 @@ export default function Hero() {
 
         {/* Headline */}
         <h1 className={styles.title}>
-          {/* Line 1 — thin */}
-          <span className={styles.lineLight}>
-            {['Seu', '\u00a0', 'novo'].map((word, i) => (
-              <motion.span
-                key={i}
-                className={styles.word}
-                custom={i}
-                variants={wordVariant}
-                initial="hidden"
-                animate="visible"
-              >
-                {word}
-              </motion.span>
-            ))}
+          <span ref={line1Ref} className={`${styles.lineLight} anim-hidden`}>
+            Seu{'\u00a0'}novo
           </span>
 
-          {/* Line 2 — italic teal display */}
-          <motion.span
-            className={`${styles.word} ${styles.wordHighlight}`}
-            custom={3}
-            variants={wordVariant}
-            initial="hidden"
-            animate="visible"
-          >
+          <span ref={sorrisoRef} className={`${styles.word} ${styles.wordHighlight} anim-hidden`}>
             sorriso
-          </motion.span>
+          </span>
 
-          {/* Line 3 — ultra-bold */}
-          <span className={styles.lineBold}>
-            {['começa', '\u00a0', 'aqui'].map((word, i) => (
-              <motion.span
-                key={i}
-                className={styles.word}
-                custom={4 + i}
-                variants={wordVariant}
-                initial="hidden"
-                animate="visible"
-              >
-                {word}
-              </motion.span>
-            ))}
+          <span ref={line3Ref} className={`${styles.lineBold} anim-hidden`}>
+            <Typewriter
+              text="começa aqui"
+              speed={45}
+              trigger={typewriterTrigger}
+              onComplete={handleTypewriterComplete}
+            />
           </span>
         </h1>
 
         {/* Subtitle */}
-        <motion.p
-          className={styles.subtitle}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.68 }}
-        >
+        <p ref={subtitleRef} className={`${styles.subtitle} anim-hidden`}>
           Especialistas em implantes dentários e lentes de contato com tecnologia de ponta para
           transformar sua autoestima.
-        </motion.p>
+        </p>
 
         {/* Buttons */}
-        <motion.div
-          className={styles.actions}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.85 }}
-        >
+        <div ref={actionsRef} className={`${styles.actions} anim-hidden`}>
           <a href="https://wa.me/5511999999999" className={styles.primaryBtn}>
             Agendar avaliação
           </a>
           <a href="#servicos" className={styles.secondaryBtn}>
             Ver tratamentos
           </a>
-        </motion.div>
+        </div>
       </div>
 
       {/* ── Brand Bar ── */}
@@ -165,7 +192,7 @@ export default function Hero() {
         className={styles.brandBar}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, ease: EASE_OUT, delay: 1.1 }}
+        transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94], delay: 1.1 }}
       >
         <div className={styles.brandScroll}>
           <motion.div

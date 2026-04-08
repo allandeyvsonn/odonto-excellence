@@ -1,5 +1,9 @@
+import { useRef, useState, useCallback } from 'react';
 import { motion } from 'motion/react';
 import { Phone, CheckCircle2 } from 'lucide-react';
+import { gsap } from '../../lib/gsap';
+import { useScrollTimeline } from '../../hooks/useScrollTimeline';
+import Typewriter from '../animations/Typewriter';
 import styles from './FinalCTA.module.css';
 
 const WhatsAppIcon = () => (
@@ -11,47 +15,112 @@ const WhatsAppIcon = () => (
 const trust = ['Avaliação 100% gratuita', 'Sem compromisso', '+2.000 pacientes atendidos'];
 
 export default function FinalCTA() {
+  // Refs for animated elements
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const descRef = useRef<HTMLParagraphElement>(null);
+  const trustItemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Typewriter control
+  const [typewriterTrigger, setTypewriterTrigger] = useState(false);
+  const [typewriterDone, setTypewriterDone] = useState(false);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+  const handleTypewriterComplete = useCallback(() => {
+    setTypewriterDone(true);
+    timelineRef.current?.resume();
+  }, []);
+
+  const sectionRef = useScrollTimeline(
+    (tl) => {
+      timelineRef.current = tl;
+
+      // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
+      gsap.set(descRef.current, { y: 10 });
+      gsap.set(trustItemRefs.current.filter(Boolean), { scale: 0 });
+      gsap.set(cardRef.current, { scale: 0 });
+
+      // Step 1: Title — show then typewriter
+      tl.to(titleRef.current, { opacity: 1, duration: 0.01 });
+      tl.call(() => setTypewriterTrigger(true));
+      tl.addPause();
+
+      // Step 2: Description — fade-in
+      tl.to(descRef.current, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, '+=0.15');
+
+      // Steps 3-5: Trust items — pop-up one by one
+      trustItemRefs.current.filter(Boolean).forEach((item, i) => {
+        tl.to(
+          item,
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.3,
+            ease: 'back.out(1.7)',
+          },
+          i === 0 ? '+=0.1' : '+=0.1',
+        );
+      });
+
+      // Step 6: Card — pop-up
+      tl.to(
+        cardRef.current,
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.4,
+          ease: 'back.out(1.7)',
+        },
+        '+=0.1',
+      );
+    },
+    () => {
+      // Reduced motion
+      setTypewriterTrigger(true);
+      setTypewriterDone(true);
+    },
+  );
+
   return (
-    <section className={styles.section}>
+    <section ref={sectionRef} className={styles.section} style={{ scrollSnapAlign: 'start' }}>
       <div className={styles.blob1} />
       <div className={styles.blob2} />
 
       <div className={styles.container}>
-        <motion.div
-          className={styles.left}
-          initial={{ opacity: 0, x: -32 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className={styles.title}>
-            Pronto pra transformar
+        <div className={styles.left}>
+          <h2 ref={titleRef} className={`${styles.title} anim-hidden`}>
+            <Typewriter
+              text="Pronto pra transformar"
+              speed={35}
+              trigger={typewriterTrigger}
+              onComplete={handleTypewriterComplete}
+            />
             <br />
             <em>seu sorriso?</em>
           </h2>
-          <p className={styles.description}>
+          <p ref={descRef} className={`${styles.description} anim-hidden`}>
             Agende sua avaliação gratuita e descubra como podemos criar o sorriso que você sempre
             sonhou com tecnologia de ponta e conforto total.
           </p>
 
           <ul className={styles.trustList}>
-            {trust.map((item) => (
-              <li key={item}>
+            {trust.map((item, i) => (
+              <li
+                key={item}
+                ref={(el) => {
+                  trustItemRefs.current[i] = el;
+                }}
+                className="anim-hidden"
+              >
                 <CheckCircle2 size={16} />
                 {item}
               </li>
             ))}
           </ul>
-        </motion.div>
+        </div>
 
-        <motion.div
-          className={styles.right}
-          initial={{ opacity: 0, x: 32 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-        >
-          <div className={styles.card}>
+        <div className={styles.right}>
+          <div ref={cardRef} className={`${styles.card} anim-hidden`}>
             <p className={styles.cardLabel}>Fale com a gente agora</p>
             <motion.a
               href="https://wa.me/5511999999999"
@@ -79,7 +148,7 @@ export default function FinalCTA() {
 
             <p className={styles.cardNote}>Respondemos em menos de 1 hora</p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

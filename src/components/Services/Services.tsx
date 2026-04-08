@@ -1,5 +1,8 @@
-import { motion } from 'motion/react';
+import { useRef, useState, useCallback } from 'react';
 import { Sparkles, Smile, ShieldCheck, Stethoscope } from 'lucide-react';
+import { gsap } from '../../lib/gsap';
+import { useScrollTimeline } from '../../hooks/useScrollTimeline';
+import Typewriter from '../animations/Typewriter';
 import styles from './Services.module.css';
 
 export default function Services() {
@@ -34,61 +37,108 @@ export default function Services() {
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15 },
-    },
-  };
+  // Refs for animated elements
+  const titleLightRef = useRef<HTMLSpanElement>(null);
+  const titleHighlightRef = useRef<HTMLSpanElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const cardVariants = {
-    hidden: { opacity: 0, y: 24 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94] },
+  // Typewriter control
+  const [typewriterTrigger, setTypewriterTrigger] = useState(false);
+  const [typewriterDone, setTypewriterDone] = useState(false);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+  const handleTypewriterComplete = useCallback(() => {
+    setTypewriterDone(true);
+    timelineRef.current?.resume();
+  }, []);
+
+  const sectionRef = useScrollTimeline(
+    (tl) => {
+      timelineRef.current = tl;
+
+      // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
+      gsap.set(titleLightRef.current, { y: 30 });
+      gsap.set(subtitleRef.current, { y: 10 });
+      gsap.set(cardRefs.current.filter(Boolean), { x: -20 });
+
+      // Step 1: "Tratamentos de" — slide-up
+      tl.to(titleLightRef.current, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' });
+
+      // Step 2: "Excelência" — show then typewriter
+      tl.to(titleHighlightRef.current, { opacity: 1, duration: 0.01 }, '+=0.2');
+      tl.call(() => setTypewriterTrigger(true));
+      tl.addPause();
+
+      // Step 3: Subtitle
+      tl.to(
+        subtitleRef.current,
+        { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' },
+        '+=0.15',
+      );
+
+      // Steps 4-7: Cards from left to right with stagger
+      cardRefs.current.filter(Boolean).forEach((card, i) => {
+        tl.to(
+          card,
+          { opacity: 1, x: 0, duration: 0.3, ease: 'power2.out' },
+          i === 0 ? '+=0.15' : '-=0.2',
+        );
+      });
     },
-  };
+    () => {
+      // Reduced motion: make everything visible
+      setTypewriterTrigger(true);
+      setTypewriterDone(true);
+    },
+  );
 
   return (
-    <section id="servicos" className={styles.services}>
+    <section
+      id="servicos"
+      ref={sectionRef}
+      className={styles.services}
+      style={{ scrollSnapAlign: 'start' }}
+    >
       <div className={styles.container}>
         {/* Header */}
-        <motion.div
-          className={styles.header}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6 }}
-        >
+        <div className={styles.header}>
           <h2 className={styles.titleWrapper}>
-            <span className={styles.titleLight}>Tratamentos de</span>
-            <span className={styles.titleHighlight}>Excelência</span>
+            <span ref={titleLightRef} className={`${styles.titleLight} anim-hidden`}>
+              Tratamentos de
+            </span>
+            <span ref={titleHighlightRef} className={`${styles.titleHighlight} anim-hidden`}>
+              <Typewriter
+                text="Excelência"
+                speed={45}
+                trigger={typewriterTrigger}
+                onComplete={handleTypewriterComplete}
+              />
+            </span>
           </h2>
 
-          <p className={styles.subtitle}>
+          <p ref={subtitleRef} className={`${styles.subtitle} anim-hidden`}>
             Oferecemos as soluções mais modernas da odontologia estética e reabilitadora para
             transformar o seu sorriso.
           </p>
-        </motion.div>
+        </div>
 
         {/* Grid */}
-        <motion.div
-          className={styles.grid}
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-        >
-          {services.map((service) => (
-            <motion.div key={service.id} className={styles.card} variants={cardVariants}>
+        <div className={styles.grid}>
+          {services.map((service, index) => (
+            <div
+              key={service.id}
+              ref={(el) => {
+                cardRefs.current[index] = el;
+              }}
+              className={`${styles.card} anim-hidden`}
+            >
               <div className={styles.iconWrapper}>{service.icon}</div>
               <h3 className={styles.cardTitle}>{service.title}</h3>
               <p className={styles.cardDescription}>{service.description}</p>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

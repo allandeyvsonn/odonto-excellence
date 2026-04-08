@@ -1,12 +1,18 @@
 import { useState, useRef, useEffect, type MouseEvent, type TouchEvent } from 'react';
-import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, ChevronsLeftRight } from 'lucide-react';
+import { gsap } from '../../lib/gsap';
+import { useScrollTimeline } from '../../hooks/useScrollTimeline';
 import styles from './BeforeAfter.module.css';
 
 export default function BeforeAfter() {
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Refs for animated elements
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const instructionRef = useRef<HTMLDivElement>(null);
 
   const handleMove = (clientX: number) => {
     if (!containerRef.current) return;
@@ -36,33 +42,68 @@ export default function BeforeAfter() {
     };
   }, []);
 
+  const sectionRef = useScrollTimeline((tl) => {
+    // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
+    gsap.set(badgeRef.current, { scale: 0 });
+    gsap.set(sliderRef.current, { scale: 0.95 });
+
+    // Step 1: Badge — pop-up like WhatsApp float
+    tl.to(badgeRef.current, {
+      opacity: 1,
+      scale: 1,
+      duration: 0.5,
+      ease: 'back.out(1.7)',
+    });
+
+    // Step 2: Slider card — "surgir"
+    tl.to(
+      sliderRef.current,
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 0.5,
+        ease: 'power2.out',
+      },
+      '+=0.15',
+    );
+
+    // Step 3: Instruction text
+    tl.to(
+      instructionRef.current,
+      {
+        opacity: 1,
+        duration: 0.35,
+        ease: 'power2.out',
+      },
+      '+=0.1',
+    );
+  });
+
   return (
-    <section id="resultados" className={styles.beforeAfter}>
+    <section
+      id="resultados"
+      ref={sectionRef}
+      className={styles.beforeAfter}
+      style={{ scrollSnapAlign: 'start' }}
+    >
       <div className={styles.container}>
         {/* Header */}
-        <motion.div
-          className={styles.header}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
+        <div ref={badgeRef} className={`${styles.header} anim-hidden`}>
           <div className={styles.badge}>
             <span className={styles.badgeDot} />
             <span>Resultados reais dos nossos pacientes</span>
           </div>
-        </motion.div>
+        </div>
 
         {/* Slider */}
-        <motion.div
-          className={styles.sliderContainer}
-          ref={containerRef}
+        <div
+          ref={(el) => {
+            sliderRef.current = el;
+            containerRef.current = el;
+          }}
+          className={`${styles.sliderContainer} anim-hidden`}
           onMouseMove={handleMouseMove}
           onTouchMove={handleTouchMove}
-          initial={{ opacity: 0, scale: 0.97 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
           {/* After Image (Background) */}
           <div className={styles.imageWrapper}>
@@ -101,19 +142,13 @@ export default function BeforeAfter() {
               <ChevronRight size={16} />
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Instruction */}
-        <motion.div
-          className={styles.instruction}
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-        >
+        <div ref={instructionRef} className={`${styles.instruction} anim-hidden`}>
           <ChevronsLeftRight size={14} className={styles.instructionIcon} />
           <span>Arraste para comparar antes e depois</span>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

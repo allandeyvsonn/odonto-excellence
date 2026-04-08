@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus } from 'lucide-react';
+import { gsap } from '../../lib/gsap';
+import { useScrollTimeline } from '../../hooks/useScrollTimeline';
+import Typewriter from '../animations/Typewriter';
 import styles from './FAQ.module.css';
 
 export default function FAQ() {
@@ -34,37 +37,96 @@ export default function FAQ() {
 
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
+  // Refs for animated elements
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLSpanElement>(null);
+  const faqItemRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Typewriter control
+  const [typewriterTrigger, setTypewriterTrigger] = useState(false);
+  const [typewriterDone, setTypewriterDone] = useState(false);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+  const handleTypewriterComplete = useCallback(() => {
+    setTypewriterDone(true);
+    timelineRef.current?.resume();
+  }, []);
+
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
+  const sectionRef = useScrollTimeline(
+    (tl) => {
+      timelineRef.current = tl;
+
+      // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
+      gsap.set(titleRef.current, { scale: 0.9 });
+      gsap.set(faqItemRefs.current.filter(Boolean), { y: -15 });
+
+      // Step 1: "Dúvidas Frequentes" — surgir
+      tl.to(titleRef.current, {
+        opacity: 1,
+        scale: 1,
+        duration: 0.4,
+        ease: 'power2.out',
+      });
+
+      // Step 2: Subtitle — typewriter
+      tl.to(subtitleRef.current, { opacity: 1, duration: 0.01 }, '+=0.15');
+      tl.call(() => setTypewriterTrigger(true));
+      tl.addPause();
+
+      // Step 3+: FAQ items — reveal top-down with stagger
+      faqItemRefs.current.filter(Boolean).forEach((item, i) => {
+        tl.to(
+          item,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.25,
+            ease: 'power2.out',
+          },
+          i === 0 ? '+=0.1' : '-=0.19',
+        );
+      });
+    },
+    () => {
+      // Reduced motion
+      setTypewriterTrigger(true);
+      setTypewriterDone(true);
+    },
+  );
+
   return (
-    <section id="faq" className={styles.faq}>
+    <section id="faq" ref={sectionRef} className={styles.faq} style={{ scrollSnapAlign: 'start' }}>
       <div className={styles.container}>
         {/* Header */}
-        <motion.div
-          className={styles.header}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className={styles.title}>Dúvidas Frequentes</h2>
+        <div className={styles.header}>
+          <h2 ref={titleRef} className={`${styles.title} anim-hidden`}>
+            Dúvidas Frequentes
+          </h2>
           <p className={styles.subtitle}>
-            Esclareça suas principais dúvidas sobre nossos tratamentos
+            <span ref={subtitleRef} className="anim-hidden">
+              <Typewriter
+                text="Esclareça suas principais dúvidas sobre nossos tratamentos"
+                speed={25}
+                trigger={typewriterTrigger}
+                onComplete={handleTypewriterComplete}
+              />
+            </span>
           </p>
-        </motion.div>
+        </div>
 
         {/* Accordion */}
         <div className={styles.accordion}>
           {faqs.map((faq, index) => (
-            <motion.div
+            <div
               key={index}
-              className={styles.faqItem}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.08, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+              ref={(el) => {
+                faqItemRefs.current[index] = el;
+              }}
+              className={`${styles.faqItem} anim-hidden`}
             >
               <button
                 className={styles.questionBtn}
@@ -94,7 +156,7 @@ export default function FAQ() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

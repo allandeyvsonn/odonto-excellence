@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, createContext, useContext } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
@@ -15,6 +15,13 @@ import FAQ from './components/FAQ/FAQ';
 import FinalCTA from './components/FinalCTA/FinalCTA';
 import Footer from './components/Footer/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp/FloatingWhatsApp';
+
+/**
+ * Context to signal all children components when the loading screen
+ * has finished and they can start their entrance animations.
+ */
+export const AppReadyContext = createContext(false);
+export const useAppReady = () => useContext(AppReadyContext);
 
 const LoadingScreen = () => {
   return (
@@ -128,6 +135,7 @@ const LoadingScreen = () => {
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
+  const [appReady, setAppReady] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -136,8 +144,19 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
+  // Signal appReady slightly after loading screen exits
+  // (loading screen exit animation takes ~0.5s)
+  useEffect(() => {
+    if (!isLoading) {
+      const readyTimer = setTimeout(() => {
+        setAppReady(true);
+      }, 600);
+      return () => clearTimeout(readyTimer);
+    }
+  }, [isLoading]);
+
   return (
-    <>
+    <AppReadyContext.Provider value={appReady}>
       <AnimatePresence>
         {isLoading && (
           <motion.div
@@ -170,6 +189,6 @@ export default function App() {
       </main>
       <Footer />
       <FloatingWhatsApp />
-    </>
+    </AppReadyContext.Provider>
   );
 }

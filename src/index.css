@@ -31,7 +31,18 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
   overflow-x: hidden;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 body {
@@ -79,4 +90,18 @@ img {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* GSAP animation initial state — hides elements via CSS before JS runs.
+   GSAP .to() will animate them back to opacity: 1.
+   This prevents FOUC (Flash Of Unstyled Content). */
+.anim-hidden {
+  opacity: 0;
+}
+
+/* If user prefers reduced motion, show everything immediately */
+@media (prefers-reduced-motion: reduce) {
+  .anim-hidden {
+    opacity: 1;
+  }
 }
