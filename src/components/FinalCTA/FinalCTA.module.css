@@ -66,6 +66,10 @@
   color: var(--color-text);
 }
 
+.titleLine {
+  display: block;
+}
+
 .title em {
   font-style: normal;
   color: var(--color-primary);

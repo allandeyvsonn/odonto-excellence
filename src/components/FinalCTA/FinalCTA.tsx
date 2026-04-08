@@ -19,10 +19,20 @@ export default function FinalCTA() {
   const descRef = useRef<HTMLParagraphElement>(null);
   const trustItemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [typewriterTrigger, setTypewriterTrigger] = useState(false);
+  const [lineOneTrigger, setLineOneTrigger] = useState(false);
+  const [lineTwoTrigger, setLineTwoTrigger] = useState(false);
+  const [lineThreeTrigger, setLineThreeTrigger] = useState(false);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
-  const handleTypewriterComplete = useCallback(() => {
+  const handleFirstLineComplete = useCallback(() => {
+    setLineTwoTrigger(true);
+  }, []);
+
+  const handleSecondLineComplete = useCallback(() => {
+    setLineThreeTrigger(true);
+  }, []);
+
+  const handleThirdLineComplete = useCallback(() => {
     timelineRef.current?.resume();
   }, []);
 
@@ -34,7 +44,9 @@ export default function FinalCTA() {
     gsap.set(cardRef.current, { scale: 0 });
 
     tl.to(titleRef.current, { opacity: 1, duration: 0.01 });
-    tl.call(() => setTypewriterTrigger(true));
+    tl.call(() => {
+      setLineOneTrigger(true);
+    });
     tl.addPause();
     tl.to(descRef.current, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, '+=0.15');
 
@@ -71,14 +83,32 @@ export default function FinalCTA() {
       <div className={styles.container}>
         <div className={styles.left}>
           <h2 ref={titleRef} className={`${styles.title} anim-hidden`}>
-            <Typewriter
-              text="Pronto pra transformar"
-              speed={35}
-              trigger={typewriterTrigger}
-              onComplete={handleTypewriterComplete}
-            />
-            <br />
-            <em>seu sorriso?</em>
+            <span className={styles.titleLine}>
+              <Typewriter
+                text="Pronto pra"
+                speed={35}
+                trigger={lineOneTrigger}
+                onComplete={handleFirstLineComplete}
+              />
+            </span>
+            <span className={styles.titleLine}>
+              <Typewriter
+                text="transformar"
+                speed={35}
+                trigger={lineTwoTrigger}
+                onComplete={handleSecondLineComplete}
+              />
+            </span>
+            <span className={styles.titleLine}>
+              <em>
+                <Typewriter
+                  text="seu sorriso?"
+                  speed={35}
+                  trigger={lineThreeTrigger}
+                  onComplete={handleThirdLineComplete}
+                />
+              </em>
+            </span>
           </h2>
           <p ref={descRef} className={`${styles.description} anim-hidden`}>
             Agende sua avaliação gratuita e descubra como podemos criar o sorriso que você sempre
