@@ -6,7 +6,6 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.container}>
         <div className={styles.grid}>
-          {/* Left: Logo + Social */}
           <div className={styles.col}>
             <a href="#" className={styles.logo}>
               Odonto<span>Excellence</span>
@@ -22,7 +21,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Center: Contact + Address */}
           <div className={styles.col}>
             <h4 className={styles.colTitle}>Fale Conosco</h4>
             <ul className={styles.infoList}>
@@ -41,7 +39,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Right: Hours */}
           <div className={styles.col}>
             <h4 className={styles.colTitle}>Horário</h4>
             <ul className={styles.hoursList}>

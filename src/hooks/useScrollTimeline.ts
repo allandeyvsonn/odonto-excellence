@@ -1,44 +1,27 @@
-import { useEffect, useRef } from 'react';
-import { gsap, ScrollTrigger } from '../lib/gsap';
+import { useRef } from 'react';
+import { gsap } from '../lib/gsap';
 import { useAppReady } from '../App';
+import { useGsapContext } from './useGsapContext';
 
 type TimelineCallback = (tl: gsap.core.Timeline) => void;
-type SetupCallback = () => void;
 
 interface ScrollTimelineOptions {
   start?: string;
   markers?: boolean;
 }
 
-/**
- * Creates a GSAP timeline with ScrollTrigger bound to a section ref.
- * Waits for appReady (loading screen gone) before initializing.
- * Uses gsap.context() for proper React 18 StrictMode cleanup.
- */
-export function useScrollTimeline(
-  onReady: TimelineCallback,
-  onReducedMotion?: () => void,
-  options: ScrollTimelineOptions = {},
-) {
+export function useScrollTimeline(onReady: TimelineCallback, options: ScrollTimelineOptions = {}) {
   const sectionRef = useRef<HTMLElement>(null);
+  const onReadyRef = useRef(onReady);
   const appReady = useAppReady();
 
-  useEffect(() => {
-    if (!appReady) return;
-    const section = sectionRef.current;
-    if (!section) return;
+  onReadyRef.current = onReady;
 
-    // Respect prefers-reduced-motion
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onReducedMotion?.();
-      return;
-    }
+  useGsapContext(
+    () => {
+      const section = sectionRef.current;
+      if (!appReady || !section) return;
 
-    // gsap.context() scoped to section — revert() will undo ALL
-    // gsap.set() and timeline animations, restoring elements to original state
-    // This is critical for StrictMode: mount→unmount→mount works correctly
-    // because revert() undoes the gsap.set(opacity:0) and the new mount starts fresh
-    const ctx = gsap.context(() => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -48,12 +31,18 @@ export function useScrollTimeline(
         },
       });
 
-      onReady(tl);
-    }, section);
+      onReadyRef.current(tl);
 
-    return () => ctx.revert();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appReady]);
+      return () => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      };
+    },
+    {
+      scope: sectionRef,
+      dependencies: [appReady, options.markers, options.start],
+    },
+  );
 
   return sectionRef;
 }

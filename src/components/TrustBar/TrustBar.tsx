@@ -11,7 +11,6 @@ export default function TrustBar() {
     'ITI Member',
   ];
 
-  // Duplicate for infinite scroll effect
   const scrollItems = [...partners, ...partners, ...partners];
 
   return (

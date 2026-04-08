@@ -5,6 +5,7 @@
 
 import { useState, useEffect, createContext, useContext } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { ScrollTrigger } from './lib/gsap';
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
 import Services from './components/Services/Services';
@@ -16,10 +17,6 @@ import FinalCTA from './components/FinalCTA/FinalCTA';
 import Footer from './components/Footer/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp/FloatingWhatsApp';
 
-/**
- * Context to signal all children components when the loading screen
- * has finished and they can start their entrance animations.
- */
 export const AppReadyContext = createContext(false);
 export const useAppReady = () => useContext(AppReadyContext);
 
@@ -40,14 +37,11 @@ const LoadingScreen = () => {
         zIndex: 9999,
       }}
     >
-      {/* Tooth SVG with fill animation */}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, ease: 'easeOut' }}
-        style={{
-          marginBottom: '32px',
-        }}
+        style={{ marginBottom: '32px' }}
       >
         <svg width="80" height="80" viewBox="0 0 64 64" style={{ overflow: 'visible' }}>
           <defs>
@@ -56,15 +50,13 @@ const LoadingScreen = () => {
                 x="0"
                 y="64"
                 width="64"
+                height="64"
                 initial={{ y: 64 }}
                 animate={{ y: 0 }}
                 transition={{ duration: 1.2, ease: 'easeInOut' }}
-                height="64"
               />
             </clipPath>
           </defs>
-
-          {/* Tooth outline in gold */}
           <path
             d="M32 6C25.5 6 20 9.5 17 13.5C14.5 12 11.5 11.5 9.5 13C7 14.5 6 18 6.5 22C7 26 8.5 29 10 31C11 36 12 44 14 50C15 54 17 58 20 58C23 58 24 55 25 51C26 47 27 43 32 43C37 43 38 47 39 51C40 55 41 58 44 58C47 58 49 54 50 50C52 44 53 36 54 31C55.5 29 57 26 57.5 22C58 18 57 14.5 54.5 13C52.5 11.5 49.5 12 47 13.5C44 9.5 38.5 6 32 6Z"
             fill="none"
@@ -72,8 +64,6 @@ const LoadingScreen = () => {
             strokeWidth="1.5"
             opacity="0.6"
           />
-
-          {/* Tooth fill in teal */}
           <path
             d="M32 6C25.5 6 20 9.5 17 13.5C14.5 12 11.5 11.5 9.5 13C7 14.5 6 18 6.5 22C7 26 8.5 29 10 31C11 36 12 44 14 50C15 54 17 58 20 58C23 58 24 55 25 51C26 47 27 43 32 43C37 43 38 47 39 51C40 55 41 58 44 58C47 58 49 54 50 50C52 44 53 36 54 31C55.5 29 57 26 57.5 22C58 18 57 14.5 54.5 13C52.5 11.5 49.5 12 47 13.5C44 9.5 38.5 6 32 6Z"
             fill="#00c4a1"
@@ -82,7 +72,6 @@ const LoadingScreen = () => {
         </svg>
       </motion.div>
 
-      {/* Brand name */}
       <motion.h1
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -100,7 +89,6 @@ const LoadingScreen = () => {
         Odonto Excellence
       </motion.h1>
 
-      {/* Tagline */}
       <motion.p
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -117,7 +105,6 @@ const LoadingScreen = () => {
         Cuidando do seu sorriso
       </motion.p>
 
-      {/* Progress bar */}
       <motion.div
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
@@ -138,22 +125,43 @@ export default function App() {
   const [appReady, setAppReady] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setIsLoading(false);
     }, 1500);
-    return () => clearTimeout(timer);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
-  // Signal appReady slightly after loading screen exits
-  // (loading screen exit animation takes ~0.5s)
   useEffect(() => {
-    if (!isLoading) {
-      const readyTimer = setTimeout(() => {
-        setAppReady(true);
-      }, 600);
-      return () => clearTimeout(readyTimer);
-    }
+    if (isLoading) return;
+
+    const readyTimer = window.setTimeout(() => {
+      setAppReady(true);
+    }, 600);
+
+    return () => window.clearTimeout(readyTimer);
   }, [isLoading]);
+
+  useEffect(() => {
+    if (!appReady) return;
+
+    const refresh = () => ScrollTrigger.refresh();
+    const rafId = window.requestAnimationFrame(refresh);
+    const timeoutId = window.setTimeout(refresh, 300);
+    const handleLoad = () => refresh();
+
+    window.addEventListener('load', handleLoad);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(refresh);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+      window.removeEventListener('load', handleLoad);
+    };
+  }, [appReady]);
 
   return (
     <AppReadyContext.Provider value={appReady}>

@@ -5,7 +5,6 @@
   overflow: hidden;
 }
 
-/* Decorative blobs */
 .blob1 {
   position: absolute;
   width: 500px;
@@ -40,7 +39,6 @@
   align-items: center;
 }
 
-/* LEFT */
 .left {
   color: var(--color-text);
 }
@@ -101,7 +99,6 @@
   flex-shrink: 0;
 }
 
-/* RIGHT — Card */
 .right {
   display: flex;
   justify-content: center;
@@ -201,7 +198,38 @@
   margin-top: 16px;
 }
 
-/* Mobile */
+@media (max-width: 1280px) {
+  .container {
+    gap: 56px;
+    padding: 0 40px;
+  }
+
+  .title {
+    font-size: clamp(34px, 4vw, 50px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .container {
+    gap: 40px;
+    padding: 0 28px;
+  }
+
+  .description {
+    font-size: 16px;
+    max-width: 360px;
+  }
+
+  .card {
+    padding: 32px 28px;
+  }
+
+  .whatsappBtn,
+  .phoneBtn {
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     grid-template-columns: 1fr;

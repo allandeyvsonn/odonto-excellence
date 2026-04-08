@@ -1,7 +1,3 @@
-/* ─────────────────────────────────────────────
-   Hero — Apple-premium dark editorial layout
-   ───────────────────────────────────────────── */
-
 .hero {
   position: relative;
   min-height: 100vh;
@@ -9,11 +5,9 @@
   color: #ffffff;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 52% 48%;
+  grid-template-columns: 50% 50%;
   grid-template-rows: 1fr auto;
 }
-
-/* ─── Image Column ─── */
 
 .imageColumn {
   position: relative;
@@ -50,20 +44,16 @@
   pointer-events: none;
 }
 
-/* ─── Text Content ─── */
-
 .content {
   grid-column: 1;
   grid-row: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 120px 56px 80px 160px;
+  padding: 120px 64px 88px 160px;
   position: relative;
   z-index: 2;
 }
-
-/* ─── Badge ─── */
 
 .badge {
   display: inline-flex;
@@ -90,20 +80,17 @@
   flex-shrink: 0;
 }
 
-/* ─── Headline ─── */
-
 .title {
   margin: 0 0 36px;
   display: flex;
   flex-direction: column;
-  gap: 0;
   line-height: 1;
   letter-spacing: -0.03em;
 }
 
 .lineLight {
   display: block;
-  font-size: clamp(64px, 8.5vw, 114px);
+  font-size: clamp(60px, 8vw, 114px);
   font-weight: 300;
   color: rgba(255, 255, 255, 0.82);
   font-family: 'Inter', sans-serif;
@@ -112,7 +99,7 @@
 
 .lineBold {
   display: block;
-  font-size: clamp(64px, 8.5vw, 114px);
+  font-size: clamp(60px, 8vw, 114px);
   font-weight: 800;
   color: #ffffff;
   font-family: 'Inter', sans-serif;
@@ -126,7 +113,7 @@
 
 .wordHighlight {
   display: block;
-  font-size: clamp(68px, 9.2vw, 122px);
+  font-size: clamp(64px, 8.7vw, 122px);
   font-weight: 700;
   font-style: italic;
   font-family: 'Playfair Display', serif;
@@ -135,47 +122,43 @@
   letter-spacing: -0.01em;
 }
 
-/* ─── Subtitle ─── */
-
 .subtitle {
-  font-size: clamp(14px, 1.2vw, 17px);
+  font-size: clamp(14px, 1.15vw, 17px);
   color: #9099a8;
   font-family: 'Inter', sans-serif;
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.7;
   margin-bottom: 52px;
-  max-width: 380px;
+  max-width: 430px;
 }
-
-/* ─── Buttons ─── */
 
 .actions {
   display: flex;
-  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
 }
 
-.primaryBtn {
-  position: relative;
+.primaryBtn,
+.secondaryBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-primary);
-  color: #ffffff;
   font-size: 12px;
   font-family: 'Inter', sans-serif;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 16px 32px;
   border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  overflow: hidden;
   text-decoration: none;
-  /* slide-underline fill */
+}
+
+.primaryBtn {
+  background: var(--color-primary);
+  color: #ffffff;
+  padding: 16px 32px;
+  overflow: hidden;
   background-image: linear-gradient(
     to right,
     var(--color-primary-dark) 50%,
@@ -191,23 +174,12 @@
 }
 
 .secondaryBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   background-image: linear-gradient(to right, #ffffff 50%, transparent 50%);
   background-size: 200% 100%;
   background-position: right bottom;
   color: #ffffff;
-  font-size: 12px;
-  font-family: 'Inter', sans-serif;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   padding: 15px 32px;
-  border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  cursor: pointer;
-  text-decoration: none;
   transition:
     background-position 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
     color 0.35s ease,
@@ -219,8 +191,6 @@
   color: #0a0a0a;
   border-color: #ffffff;
 }
-
-/* ─── Brand Bar ─── */
 
 .brandBar {
   grid-column: 1;
@@ -269,14 +239,81 @@
   white-space: nowrap;
 }
 
-/* ─── Responsive ─── */
-
-@media (max-width: 1100px) {
+@media (max-width: 1440px) {
   .content {
-    padding: 120px 40px 60px 64px;
+    padding: 112px 52px 84px 112px;
   }
+
   .brandBar {
-    padding: 20px 80px;
+    padding: 22px 80px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .hero {
+    grid-template-columns: 54% 46%;
+  }
+
+  .content {
+    padding: 104px 44px 72px 72px;
+  }
+
+  .lineLight,
+  .lineBold {
+    font-size: clamp(50px, 6.2vw, 82px);
+  }
+
+  .wordHighlight {
+    font-size: clamp(56px, 6.9vw, 90px);
+  }
+
+  .subtitle {
+    max-width: 380px;
+    margin-bottom: 40px;
+  }
+
+  .primaryBtn,
+  .secondaryBtn {
+    padding-inline: 26px;
+  }
+
+  .brandBar {
+    padding: 18px 56px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .content {
+    padding: 92px 32px 64px 44px;
+  }
+
+  .badge {
+    margin-bottom: 32px;
+  }
+
+  .lineLight,
+  .lineBold {
+    font-size: clamp(42px, 5.4vw, 64px);
+  }
+
+  .wordHighlight {
+    font-size: clamp(48px, 5.9vw, 72px);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    line-height: 1.65;
+    max-width: 340px;
+  }
+
+  .primaryBtn,
+  .secondaryBtn {
+    font-size: 11px;
+    padding: 14px 22px;
+  }
+
+  .brandBar {
+    padding: 16px 40px;
   }
 }
 
@@ -331,7 +368,6 @@
   .subtitle {
     margin-bottom: 32px;
     max-width: 100%;
-    font-size: 15px;
   }
 
   .brandBar {

@@ -8,13 +8,6 @@ interface TypewriterProps {
   className?: string;
 }
 
-/**
- * Typewriter component that reveals text character by character.
- * - `trigger` controls when the animation starts
- * - `speed` in ms per character (default 45ms)
- * - `onComplete` fires when all chars are revealed
- * - Respects prefers-reduced-motion (shows full text immediately)
- */
 export default function Typewriter({
   text,
   speed = 45,
@@ -25,45 +18,46 @@ export default function Typewriter({
   const [displayedCount, setDisplayedCount] = useState(0);
   const [completed, setCompleted] = useState(false);
 
-  const isReducedMotion =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const handleComplete = useCallback(() => {
-    if (!completed) {
-      setCompleted(true);
-      onComplete?.();
-    }
+    if (completed) return;
+    setCompleted(true);
+    onComplete?.();
   }, [completed, onComplete]);
 
   useEffect(() => {
-    if (!trigger) return;
-
-    if (isReducedMotion) {
-      setDisplayedCount(text.length);
-      handleComplete();
+    if (!trigger) {
+      setDisplayedCount(0);
+      setCompleted(false);
       return;
     }
+
+    setDisplayedCount(0);
+    setCompleted(false);
+  }, [text, trigger]);
+
+  useEffect(() => {
+    if (!trigger) return;
 
     if (displayedCount >= text.length) {
       handleComplete();
       return;
     }
 
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       setDisplayedCount((prev) => prev + 1);
     }, speed);
 
-    return () => clearTimeout(timer);
-  }, [trigger, displayedCount, text.length, speed, isReducedMotion, handleComplete]);
+    return () => window.clearTimeout(timer);
+  }, [displayedCount, handleComplete, speed, text.length, trigger]);
 
-  if (!trigger && !isReducedMotion) {
+  if (!trigger) {
     return <span className={className} />;
   }
 
   return (
     <span className={className}>
-      {text.slice(0, isReducedMotion ? text.length : displayedCount)}
-      {!completed && trigger && !isReducedMotion && (
+      {text.slice(0, displayedCount)}
+      {!completed && (
         <span
           style={{
             display: 'inline-block',

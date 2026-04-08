@@ -1,7 +1,3 @@
-/* ─────────────────────────────────────────────
-   Testimonials — Apple-premium dark editorial
-   ───────────────────────────────────────────── */
-
 .testimonials {
   padding: 120px 0;
   background-color: #0a0a0a;
@@ -12,8 +8,6 @@
   margin: 0 auto;
   padding: 0 24px;
 }
-
-/* ─── Header ─── */
 
 .header {
   text-align: center;
@@ -53,8 +47,6 @@
   line-height: 1.15;
 }
 
-/* ─── Carousel ─── */
-
 .carouselContainer {
   display: flex;
   align-items: center;
@@ -66,8 +58,6 @@
   overflow: hidden;
   padding: 8px 0;
 }
-
-/* ─── Card ─── */
 
 .testimonialCard {
   background: rgba(255, 255, 255, 0.04);
@@ -138,8 +128,6 @@
   letter-spacing: 0.02em;
 }
 
-/* ─── Nav Buttons ─── */
-
 .navBtn {
   width: 44px;
   height: 44px;
@@ -156,8 +144,6 @@
 .navBtn:hover {
   color: rgba(255, 255, 255, 0.9);
 }
-
-/* ─── Dots ─── */
 
 .dots {
   display: flex;
@@ -178,8 +164,6 @@
   background: var(--color-primary);
   transform: scale(1.4);
 }
-
-/* ─── Responsive ─── */
 
 @media (max-width: 767px) {
   .testimonials {

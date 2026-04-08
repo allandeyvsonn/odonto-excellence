@@ -8,8 +8,6 @@ export default function BeforeAfter() {
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Refs for animated elements
   const badgeRef = useRef<HTMLDivElement>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
   const instructionRef = useRef<HTMLDivElement>(null);
@@ -34,8 +32,10 @@ export default function BeforeAfter() {
 
   useEffect(() => {
     const handleMouseUp = () => setIsDragging(false);
+
     window.addEventListener('mouseup', handleMouseUp);
     window.addEventListener('touchend', handleMouseUp);
+
     return () => {
       window.removeEventListener('mouseup', handleMouseUp);
       window.removeEventListener('touchend', handleMouseUp);
@@ -43,19 +43,15 @@ export default function BeforeAfter() {
   }, []);
 
   const sectionRef = useScrollTimeline((tl) => {
-    // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
     gsap.set(badgeRef.current, { scale: 0 });
     gsap.set(sliderRef.current, { scale: 0.95 });
 
-    // Step 1: Badge — pop-up like WhatsApp float
     tl.to(badgeRef.current, {
       opacity: 1,
       scale: 1,
       duration: 0.5,
       ease: 'back.out(1.7)',
     });
-
-    // Step 2: Slider card — "surgir"
     tl.to(
       sliderRef.current,
       {
@@ -66,8 +62,6 @@ export default function BeforeAfter() {
       },
       '+=0.15',
     );
-
-    // Step 3: Instruction text
     tl.to(
       instructionRef.current,
       {
@@ -87,7 +81,6 @@ export default function BeforeAfter() {
       style={{ scrollSnapAlign: 'start' }}
     >
       <div className={styles.container}>
-        {/* Header */}
         <div ref={badgeRef} className={`${styles.header} anim-hidden`}>
           <div className={styles.badge}>
             <span className={styles.badgeDot} />
@@ -95,7 +88,6 @@ export default function BeforeAfter() {
           </div>
         </div>
 
-        {/* Slider */}
         <div
           ref={(el) => {
             sliderRef.current = el;
@@ -105,7 +97,6 @@ export default function BeforeAfter() {
           onMouseMove={handleMouseMove}
           onTouchMove={handleTouchMove}
         >
-          {/* After Image (Background) */}
           <div className={styles.imageWrapper}>
             <img
               src="/depois.png"
@@ -116,7 +107,6 @@ export default function BeforeAfter() {
             <div className={styles.labelAfter}>Depois</div>
           </div>
 
-          {/* Before Image (Foreground, clipped) */}
           <div
             className={styles.imageWrapperBefore}
             style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
@@ -130,7 +120,6 @@ export default function BeforeAfter() {
             <div className={styles.labelBefore}>Antes</div>
           </div>
 
-          {/* Slider Handle */}
           <div
             className={styles.sliderHandle}
             style={{ left: `${sliderPosition}%` }}
@@ -144,7 +133,6 @@ export default function BeforeAfter() {
           </div>
         </div>
 
-        {/* Instruction */}
         <div ref={instructionRef} className={`${styles.instruction} anim-hidden`}>
           <ChevronsLeftRight size={14} className={styles.instructionIcon} />
           <span>Arraste para comparar antes e depois</span>

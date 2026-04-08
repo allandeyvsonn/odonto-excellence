@@ -10,7 +10,7 @@ export default function Testimonials() {
     {
       id: 1,
       name: 'Mariana Silva',
-      text: 'Fiz minhas lentes de contato e o resultado superou todas as expectativas. A equipe é super atenciosa e o ambiente é maravilhoso.',
+      text: 'Fiz minhas lentes de contato e o resultado superou todas as expectativas. A equipe Ã© super atenciosa e o ambiente Ã© maravilhoso.',
       image:
         'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80',
       role: 'Paciente verificada',
@@ -18,7 +18,7 @@ export default function Testimonials() {
     {
       id: 2,
       name: 'Carlos Eduardo',
-      text: 'O implante foi muito mais tranquilo do que eu imaginava. Zero dor e a recuperação foi super rápida. Recomendo de olhos fechados!',
+      text: 'O implante foi muito mais tranquilo do que eu imaginava. Zero dor e a recuperaÃ§Ã£o foi super rÃ¡pida. Recomendo de olhos fechados!',
       image:
         'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80',
       role: 'Paciente verificado',
@@ -26,7 +26,7 @@ export default function Testimonials() {
     {
       id: 3,
       name: 'Ana Paula',
-      text: 'Uso o alinhador invisível há 6 meses e já vejo muita diferença. O melhor é que ninguém percebe que estou usando aparelho.',
+      text: 'Uso o alinhador invisÃ­vel hÃ¡ 6 meses e jÃ¡ vejo muita diferenÃ§a. O melhor Ã© que ninguÃ©m percebe que estou usando aparelho.',
       image:
         'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80',
       role: 'Paciente verificada',
@@ -36,8 +36,6 @@ export default function Testimonials() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [touchStartX, setTouchStartX] = useState(0);
-
-  // Refs for animated elements
   const headerRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
@@ -45,11 +43,11 @@ export default function Testimonials() {
   useEffect(() => {
     if (isHovered) return;
 
-    const timer = setInterval(() => {
+    const timer = window.setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % testimonials.length);
     }, 5000);
 
-    return () => clearInterval(timer);
+    return () => window.clearInterval(timer);
   }, [isHovered, testimonials.length]);
 
   const handleNext = () => setCurrentIndex((prev) => (prev + 1) % testimonials.length);
@@ -58,25 +56,22 @@ export default function Testimonials() {
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) =>
     setTouchStartX(e.targetTouches[0].clientX);
+
   const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
     const diff = touchStartX - e.changedTouches[0].clientX;
     if (Math.abs(diff) > 50) diff > 0 ? handleNext() : handlePrev();
   };
 
   const sectionRef = useScrollTimeline((tl) => {
-    // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
     gsap.set(headerRef.current, { scale: 0 });
     gsap.set(carouselRef.current, { y: 16 });
 
-    // Step 1: Header — pop-up
     tl.to(headerRef.current, {
       opacity: 1,
       scale: 1,
       duration: 0.5,
       ease: 'back.out(1.7)',
     });
-
-    // Step 2: Carousel — surgir
     tl.to(
       carouselRef.current,
       {
@@ -87,8 +82,6 @@ export default function Testimonials() {
       },
       '+=0.15',
     );
-
-    // Step 3: Dots
     tl.to(
       dotsRef.current,
       {
@@ -108,7 +101,6 @@ export default function Testimonials() {
       style={{ scrollSnapAlign: 'start' }}
     >
       <div className={styles.container}>
-        {/* Header */}
         <div ref={headerRef} className={`${styles.header} anim-hidden`}>
           <div className={styles.badge}>
             <span className={styles.badgeDot} />
@@ -117,7 +109,6 @@ export default function Testimonials() {
           <h2 className={styles.title}>O que dizem nossos pacientes</h2>
         </div>
 
-        {/* Carousel */}
         <div
           ref={carouselRef}
           className={`${styles.carouselContainer} anim-hidden`}
@@ -142,7 +133,7 @@ export default function Testimonials() {
               >
                 <Quote size={32} className={styles.quoteIcon} />
                 <p className={styles.text}>{testimonials[currentIndex].text}</p>
-                <div className={styles.stars}>★★★★★</div>
+                <div className={styles.stars}>â˜…â˜…â˜…â˜…â˜…</div>
                 <div className={styles.author}>
                   <img
                     src={testimonials[currentIndex].image}
@@ -160,12 +151,11 @@ export default function Testimonials() {
             </AnimatePresence>
           </div>
 
-          <button className={styles.navBtn} onClick={handleNext} aria-label="Próximo">
+          <button className={styles.navBtn} onClick={handleNext} aria-label="PrÃ³ximo">
             <ChevronRight size={22} />
           </button>
         </div>
 
-        {/* Dots */}
         <div ref={dotsRef} className={`${styles.dots} anim-hidden`}>
           {testimonials.map((_, index) => (
             <button

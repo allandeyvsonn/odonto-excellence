@@ -1,7 +1,3 @@
-/* ─────────────────────────────────────────────
-   Services — Apple-premium light editorial
-   ───────────────────────────────────────────── */
-
 .services {
   padding: 120px 0;
   background-color: #ffffff;
@@ -12,8 +8,6 @@
   margin: 0 auto;
   padding: 0 64px;
 }
-
-/* ─── Header ─── */
 
 .header {
   text-align: center;
@@ -81,8 +75,6 @@
   margin: 0 auto;
 }
 
-/* ─── Grid ─── */
-
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -91,11 +83,9 @@
 
 @media (min-width: 640px) {
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
-/* ─── Card ─── */
 
 .card {
   background: var(--color-background-alt);
@@ -145,11 +135,65 @@
   font-family: 'DM Sans', sans-serif;
 }
 
-/* ─── Responsive ─── */
+@media (max-width: 1280px) {
+  .services {
+    padding: 108px 0;
+  }
 
-@media (max-width: 1100px) {
+  .container {
+    padding: 0 52px;
+  }
+
+  .header {
+    margin-bottom: 64px;
+  }
+
+  .titleLight {
+    font-size: clamp(28px, 3vw, 42px);
+  }
+
+  .titleHighlight {
+    font-size: clamp(32px, 3.6vw, 48px);
+  }
+
+  .subtitle {
+    max-width: 500px;
+  }
+
+  .card {
+    padding: 34px 30px;
+  }
+}
+
+@media (max-width: 1024px) {
   .container {
     padding: 0 40px;
+  }
+
+  .header {
+    margin-bottom: 56px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    max-width: 460px;
+  }
+
+  .grid {
+    gap: 18px;
+  }
+
+  .card {
+    padding: 30px 24px;
+    border-radius: 20px;
+  }
+
+  .cardTitle {
+    font-size: 18px;
+  }
+
+  .cardDescription {
+    font-size: 14px;
   }
 }
 

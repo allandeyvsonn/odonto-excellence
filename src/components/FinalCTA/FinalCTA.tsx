@@ -12,74 +12,56 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
-const trust = ['Avaliação 100% gratuita', 'Sem compromisso', '+2.000 pacientes atendidos'];
+const trust = ['AvaliaÃ§Ã£o 100% gratuita', 'Sem compromisso', '+2.000 pacientes atendidos'];
 
 export default function FinalCTA() {
-  // Refs for animated elements
   const titleRef = useRef<HTMLHeadingElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
   const trustItemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const cardRef = useRef<HTMLDivElement>(null);
-
-  // Typewriter control
   const [typewriterTrigger, setTypewriterTrigger] = useState(false);
-  const [typewriterDone, setTypewriterDone] = useState(false);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
   const handleTypewriterComplete = useCallback(() => {
-    setTypewriterDone(true);
     timelineRef.current?.resume();
   }, []);
 
-  const sectionRef = useScrollTimeline(
-    (tl) => {
-      timelineRef.current = tl;
+  const sectionRef = useScrollTimeline((tl) => {
+    timelineRef.current = tl;
 
-      // Only set non-opacity properties (opacity handled by .anim-hidden CSS)
-      gsap.set(descRef.current, { y: 10 });
-      gsap.set(trustItemRefs.current.filter(Boolean), { scale: 0 });
-      gsap.set(cardRef.current, { scale: 0 });
+    gsap.set(descRef.current, { y: 10 });
+    gsap.set(trustItemRefs.current.filter(Boolean), { scale: 0 });
+    gsap.set(cardRef.current, { scale: 0 });
 
-      // Step 1: Title — show then typewriter
-      tl.to(titleRef.current, { opacity: 1, duration: 0.01 });
-      tl.call(() => setTypewriterTrigger(true));
-      tl.addPause();
+    tl.to(titleRef.current, { opacity: 1, duration: 0.01 });
+    tl.call(() => setTypewriterTrigger(true));
+    tl.addPause();
+    tl.to(descRef.current, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, '+=0.15');
 
-      // Step 2: Description — fade-in
-      tl.to(descRef.current, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, '+=0.15');
-
-      // Steps 3-5: Trust items — pop-up one by one
-      trustItemRefs.current.filter(Boolean).forEach((item, i) => {
-        tl.to(
-          item,
-          {
-            opacity: 1,
-            scale: 1,
-            duration: 0.3,
-            ease: 'back.out(1.7)',
-          },
-          i === 0 ? '+=0.1' : '+=0.1',
-        );
-      });
-
-      // Step 6: Card — pop-up
+    trustItemRefs.current.filter(Boolean).forEach((item) => {
       tl.to(
-        cardRef.current,
+        item,
         {
           opacity: 1,
           scale: 1,
-          duration: 0.4,
+          duration: 0.3,
           ease: 'back.out(1.7)',
         },
         '+=0.1',
       );
-    },
-    () => {
-      // Reduced motion
-      setTypewriterTrigger(true);
-      setTypewriterDone(true);
-    },
-  );
+    });
+
+    tl.to(
+      cardRef.current,
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 0.4,
+        ease: 'back.out(1.7)',
+      },
+      '+=0.1',
+    );
+  });
 
   return (
     <section ref={sectionRef} className={styles.section} style={{ scrollSnapAlign: 'start' }}>
@@ -99,7 +81,7 @@ export default function FinalCTA() {
             <em>seu sorriso?</em>
           </h2>
           <p ref={descRef} className={`${styles.description} anim-hidden`}>
-            Agende sua avaliação gratuita e descubra como podemos criar o sorriso que você sempre
+            Agende sua avaliaÃ§Ã£o gratuita e descubra como podemos criar o sorriso que vocÃª sempre
             sonhou com tecnologia de ponta e conforto total.
           </p>
 
@@ -143,7 +125,7 @@ export default function FinalCTA() {
               whileTap={{ scale: 0.97 }}
             >
               <Phone size={18} />
-              Ligar para a Clínica
+              Ligar para a ClÃ­nica
             </motion.a>
 
             <p className={styles.cardNote}>Respondemos em menos de 1 hora</p>

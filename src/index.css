@@ -9,15 +9,12 @@
   --color-background: #ffffff;
   --color-background-alt: #f8f9fa;
   --color-gold: #c9a84c;
-
   --font-heading: 'Inter', sans-serif;
   --font-body: 'DM Sans', sans-serif;
-
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-full: 9999px;
-
   --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
   --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
   --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
@@ -40,6 +37,7 @@ html {
   100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0;
   }
@@ -92,16 +90,6 @@ img {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* GSAP animation initial state — hides elements via CSS before JS runs.
-   GSAP .to() will animate them back to opacity: 1.
-   This prevents FOUC (Flash Of Unstyled Content). */
 .anim-hidden {
   opacity: 0;
-}
-
-/* If user prefers reduced motion, show everything immediately */
-@media (prefers-reduced-motion: reduce) {
-  .anim-hidden {
-    opacity: 1;
-  }
 }
