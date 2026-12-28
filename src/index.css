@@ -1,0 +1,204 @@
+:root {
+  --verde: #00c4a1;
+  --verde-escuro: #007a66;
+  --ouro: #d3ad55;
+  --noite: #070b0b;
+  --noite-2: #0d1414;
+  --nevoa: #e9f0ee;
+  --tinta: #0f1c1a;
+  --claro: #ffffff;
+  --sobre-noite: #b9c6c3;
+
+  --fonte: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+  --serifa: 'Playfair Display Variable', Georgia, serif;
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --margem: clamp(1.25rem, 5vw, 5.5rem);
+
+  --titulo-g: clamp(2.6rem, 5.6vw, 5.75rem);
+  --titulo-m: clamp(2.2rem, 4.3vw, 4.25rem);
+  --texto-g: clamp(1.05rem, 0.45vw + 0.92rem, 1.25rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--noite);
+  scrollbar-color: #2b4a45 var(--noite);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  font-family: var(--fonte);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--claro);
+  background: var(--noite);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Voz da marca: linha fina, palavra em Playfair itálico, fecho pesado. */
+h1 em,
+h2 em {
+  font-family: var(--serifa);
+  font-weight: 700;
+  color: var(--verde);
+  letter-spacing: -0.02em;
+}
+
+h1 strong,
+h2 strong {
+  font-weight: 800;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  color: var(--tinta);
+  background: var(--verde);
+}
+
+:focus-visible {
+  outline: 3px solid var(--verde);
+  outline-offset: 4px;
+}
+
+.botao {
+  --fundo: var(--verde);
+  --texto: #04211c;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3.4rem;
+  padding: 0.75rem 1.8rem;
+  overflow: hidden;
+  isolation: isolate;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--texto);
+  background: var(--fundo);
+  border-radius: 0.6rem;
+}
+
+.botao::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background: var(--realce, #6ff3d9);
+  transform: translateX(-101%);
+  transition: transform 0.5s var(--saida);
+}
+
+.botao:hover::before,
+.botao:focus-visible::before {
+  transform: none;
+}
+
+.botao:active {
+  scale: 0.98;
+}
+
+.contorno {
+  --fundo: rgb(7 11 11 / 35%);
+  --texto: var(--claro);
+  --realce: var(--claro);
+  border: 1px solid rgb(255 255 255 / 38%);
+  transition: color 0.3s;
+}
+
+.contorno:hover,
+.contorno:focus-visible {
+  color: var(--tinta);
+}
+
+.link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--verde);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+  transition: text-underline-offset 0.25s var(--saida);
+}
+
+.link:hover {
+  text-underline-offset: 0.2em;
+}
+
+/* Grão de filme sobre os fundos de foto */
+.grao::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  content: '';
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.28;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

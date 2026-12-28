@@ -1,0 +1,89 @@
+.rodape {
+  padding: clamp(4rem, 7vw, 6.5rem) var(--margem) 2rem;
+  color: var(--sobre-noite);
+  background: var(--noite);
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: 2fr 1.4fr 1fr;
+  gap: 3rem clamp(2rem, 6vw, 6rem);
+}
+
+.marca {
+  margin-bottom: 0.7rem;
+  font-size: var(--titulo-m);
+  font-weight: 660;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--claro);
+}
+
+.marca span {
+  color: var(--verde);
+}
+
+.rodape h2 {
+  font-weight: 650;
+  margin-bottom: 1rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  color: var(--claro);
+}
+
+.rodape li + li {
+  margin-top: 0.45rem;
+}
+
+.rodape dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.45rem 1.5rem;
+  justify-content: start;
+}
+
+.rodape a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.redes {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1.2rem 0 0 -0.7rem;
+}
+
+.redes a {
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  transition: background-color 0.25s;
+  place-items: center;
+}
+
+.redes a:hover {
+  background: #17322d;
+}
+
+.fim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  justify-content: space-between;
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  padding-right: 5rem;
+  font-size: 0.95rem;
+}
+
+.fim a {
+  font-weight: 600;
+  color: var(--claro);
+}
+
+@media (max-width: 859px) {
+  .grade {
+    grid-template-columns: 1fr;
+  }
+}

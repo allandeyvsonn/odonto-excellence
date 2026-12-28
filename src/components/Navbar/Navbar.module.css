@@ -1,0 +1,141 @@
+.barra {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  height: 5.5rem;
+  padding: 0 var(--margem);
+  color: var(--tinta);
+  pointer-events: none;
+  transition:
+    color 0.3s,
+    translate 0.45s var(--saida);
+}
+
+.barra[data-recolhida='true']:not(:focus-within) {
+  translate: 0 -100%;
+}
+
+.barra > * {
+  pointer-events: auto;
+}
+
+.barra[data-cor='clara'] {
+  color: var(--claro);
+}
+
+.marca {
+  position: relative;
+  z-index: 2;
+  margin-right: auto;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.marca span {
+  color: var(--verde);
+}
+
+.barra[data-cor='escura'] .marca span {
+  color: var(--verde-escuro);
+}
+
+.links {
+  display: flex;
+  gap: 1.9rem;
+  font-weight: 550;
+}
+
+.links a {
+  padding: 0.6rem 0;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.45rem) / 0 2px no-repeat;
+  transition: background-size 0.35s var(--saida);
+}
+
+.links a:hover {
+  background-size: 100% 2px;
+}
+
+.agendar {
+  padding: 0.62rem 1.25rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.agendar:hover {
+  color: var(--claro);
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.barra[data-cor='clara'] .agendar:hover {
+  color: var(--tinta);
+  background: var(--claro);
+  border-color: var(--claro);
+}
+
+.menu,
+.painel {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .links,
+  .agendar {
+    display: none;
+  }
+
+  .menu {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    margin-right: -0.7rem;
+    place-items: center;
+  }
+
+  .painel {
+    --fundo-menu: radial-gradient(120% 70% at 80% 0%, #0f4a40, transparent), var(--noite);
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    justify-content: flex-end;
+    padding: 6rem var(--margem) 2.5rem;
+    font-size: clamp(2.2rem, 10vw, 3.4rem);
+    font-weight: 640;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    background: var(--fundo-menu);
+    visibility: hidden;
+    clip-path: circle(0 at calc(100% - 2.6rem) 2.75rem);
+    transition:
+      clip-path 0.45s var(--saida),
+      visibility 0s 0.45s;
+  }
+
+  .painel[data-aberto='true'] {
+    visibility: visible;
+    clip-path: circle(150% at calc(100% - 2.6rem) 2.75rem);
+    transition:
+      clip-path 0.7s var(--saida),
+      visibility 0s;
+  }
+
+  .painel :global(.botao) {
+    margin-top: 1.6rem;
+    font-size: 1.1rem;
+    letter-spacing: 0;
+  }
+}

@@ -1,0 +1,185 @@
+.secao {
+  height: 230vh;
+  color: var(--claro);
+  background: var(--noite);
+}
+
+.fixo {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  display: grid;
+  overflow: clip;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-content: center;
+  align-items: end;
+  height: 100vh;
+  height: 100svh;
+  padding: 5.5rem var(--margem) 2rem;
+}
+
+.ambiente {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(transparent, #000 35%, #000 75%, transparent);
+}
+
+.ambiente img {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  max-width: none;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(46px) brightness(0.5) saturate(1.15);
+}
+
+.ambiente img:last-child {
+  opacity: var(--claro-depois);
+}
+
+.titulo em,
+.titulo strong {
+  display: block;
+}
+
+.titulo {
+  max-width: 9ch;
+  font-size: var(--titulo-m);
+}
+
+.quadro {
+  position: relative;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: min(62vw, calc((100svh - 8.5rem) * 1.5346));
+  aspect-ratio: 1108 / 722;
+  overflow: hidden;
+  border-radius: clamp(0.8rem, 1.4vw, 1.4rem);
+  box-shadow: 0 3rem 6rem -1.5rem rgb(0 0 0 / 75%);
+}
+
+.quadro img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.antes {
+  clip-path: inset(0 calc(100% - var(--corte)) 0 0);
+}
+
+.rotuloAntes,
+.rotuloDepois {
+  position: absolute;
+  bottom: 1.1rem;
+  padding: 0.35rem 0.95rem;
+  font-weight: 600;
+  color: var(--claro);
+  background: rgb(7 11 11 / 78%);
+  border-radius: 99px;
+  transition: opacity 0.25s;
+}
+
+.rotuloAntes {
+  left: 1.1rem;
+}
+
+.rotuloDepois {
+  right: 1.1rem;
+}
+
+.rotuloAntes[data-oculto='true'],
+.rotuloDepois[data-oculto='true'] {
+  opacity: 0;
+}
+
+.divisor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--corte);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--verde);
+}
+
+.divisor span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  color: #04211c;
+  background: var(--verde);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: scale 0.3s var(--saida);
+  place-items: center;
+}
+
+.quadro:hover .divisor span {
+  scale: 1.12;
+}
+
+/* O controle real é um range invisível: funciona com toque, mouse e teclado. */
+.quadro input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.quadro:has(input:focus-visible) {
+  outline: 3px solid var(--claro);
+  outline-offset: 4px;
+}
+
+.dica {
+  max-width: 18ch;
+  align-self: start;
+  grid-row: 2;
+}
+
+@media (max-width: 859px) {
+  .fixo {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .titulo {
+    max-width: none;
+  }
+
+  .quadro {
+    grid-row: auto;
+    grid-column: 1;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
+  .dica {
+    grid-row: auto;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secao {
+    height: auto;
+  }
+
+  .fixo {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+}

@@ -1,0 +1,44 @@
+/* Preso à primeira tela, sob o menu: sobe com a página e não cobre texto. */
+.botao {
+  position: absolute;
+  top: 5.25rem;
+  right: var(--margem);
+  z-index: 5;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-family: var(--fonte);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--claro);
+  cursor: pointer;
+  background: rgb(7 11 11 / 72%);
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 0.6rem;
+  transition: background-color 0.25s;
+}
+
+.botao:hover {
+  background: var(--noite-2);
+}
+
+/* Em tela pequena só o ícone; o nome continua para leitores de tela. */
+@media (width < 640px) or (height < 480px) {
+  .botao {
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .botao span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}

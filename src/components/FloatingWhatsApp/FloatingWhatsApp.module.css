@@ -1,0 +1,24 @@
+.flutuante {
+  position: fixed;
+  right: clamp(1rem, 1.6vw, 1.6rem);
+  bottom: clamp(1rem, 1.6vw, 1.6rem);
+  z-index: 40;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  color: #06271a;
+  background: #25d366;
+  border-radius: 50%;
+  box-shadow: 0 0.6rem 1.6rem -0.5rem rgb(0 0 0 / 60%);
+  scale: 0;
+  transition: scale 0.35s var(--saida);
+  place-items: center;
+}
+
+.flutuante[data-livre='true'] {
+  scale: 1;
+}
+
+.flutuante[data-livre='true']:hover {
+  scale: 1.1;
+}

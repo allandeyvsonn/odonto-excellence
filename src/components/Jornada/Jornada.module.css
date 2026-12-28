@@ -1,0 +1,600 @@
+.jornada {
+  position: relative;
+}
+
+.capitulo {
+  position: relative;
+  z-index: 1;
+  height: 290vh;
+}
+
+.primeiro {
+  height: 190vh;
+}
+
+.cena {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  padding: 6.5rem var(--margem) clamp(2rem, 6vh, 4.5rem);
+}
+
+/* --- Cena 3D: fixa atrás do texto --- */
+
+.trilho {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.palco {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* Dissolve o último ambiente na seção seguinte. */
+.trilho::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 9rem;
+  content: '';
+  background: linear-gradient(rgb(7 11 11 / 72%), transparent);
+}
+
+.trilho::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 45vh;
+  content: '';
+  background: linear-gradient(transparent, var(--noite));
+}
+
+.reserva,
+.reserva img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reserva::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9rem;
+  content: '';
+  background: linear-gradient(rgb(7 11 11 / 72%), transparent);
+}
+
+:global([data-palco='ativo']) .reserva {
+  display: none;
+}
+
+/* --- Abertura --- */
+
+.abertura {
+  align-items: center;
+  padding-bottom: 5.5rem;
+}
+
+.manchete {
+  display: grid;
+  justify-items: start;
+  /* 24.5rem: menu, texto, botões e faixa. O título fica com a altura que sobra. */
+  font-size: clamp(3.4rem, min(8.2vw, 14.5vh, (100svh - 24.5rem) / 3.87), 8.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+.manchete em {
+  font-size: 1.12em;
+  line-height: 0.98;
+}
+
+.manchete strong {
+  max-width: 5.5ch;
+  line-height: 0.92;
+}
+
+.apresenta p {
+  max-width: 27rem;
+  margin-top: 1.9rem;
+  font-size: var(--texto-g);
+  color: #d5dedc;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.9rem;
+}
+
+/* Entrada: as linhas saem de foco para nítidas, junto com a cápsula abrindo. */
+.manchete > *,
+.apresenta p,
+.acoes {
+  animation: focar 1.1s var(--saida) backwards;
+}
+
+.manchete em {
+  animation-delay: 0.14s;
+}
+
+.manchete strong {
+  animation-delay: 0.28s;
+}
+
+.apresenta p {
+  animation-delay: 0.42s;
+}
+
+.acoes {
+  animation-delay: 0.52s;
+}
+
+@keyframes focar {
+  from {
+    filter: blur(10px);
+    opacity: 0.4;
+    translate: 0 0.35em;
+  }
+}
+
+.especialidades {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  color: var(--sobre-noite);
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  background: rgb(7 11 11 / 45%);
+}
+
+.especialidades > div {
+  display: flex;
+  width: max-content;
+  animation: correr 42s linear infinite;
+}
+
+.especialidades ul {
+  display: flex;
+}
+
+.especialidades li {
+  display: flex;
+  align-items: center;
+  padding: 1.05rem 0;
+  white-space: nowrap;
+}
+
+.especialidades li::after {
+  width: 5px;
+  height: 5px;
+  margin: 0 2.4rem;
+  content: '';
+  background: var(--verde);
+  border-radius: 50%;
+}
+
+@keyframes correr {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* --- Tratamentos: o texto entra e sai no ritmo da câmera --- */
+
+.titulo {
+  font-size: var(--titulo-g);
+}
+
+.titulo > * {
+  display: block;
+}
+
+.titulo em {
+  font-size: 1.12em;
+  line-height: 1.08;
+}
+
+.corpo {
+  display: grid;
+  gap: 1.8rem;
+  justify-items: start;
+  max-width: 27rem;
+  font-size: var(--texto-g);
+  color: #dbe4e2;
+}
+
+:global([data-palco='ativo']) .titulo span {
+  translate: calc((1 - var(--entra, 1)) * -45vw + var(--sai, 0) * -12vw) 0;
+}
+
+:global([data-palco='ativo']) .titulo em {
+  translate: calc((1 - var(--entra, 1)) * 38vw + var(--sai, 0) * 14vw) 0;
+}
+
+:global([data-palco='ativo']) .corpo {
+  opacity: calc((var(--entra, 1) - 0.6) * 2.5);
+  translate: 0 calc((1 - var(--entra, 1)) * 8rem);
+}
+
+:global([data-palco='ativo']) .cena {
+  opacity: calc(1.15 - var(--sai, 0) * 1.7);
+}
+
+.esquerda,
+.direita {
+  gap: 2rem;
+  align-content: center;
+}
+
+.direita {
+  justify-items: start;
+  padding-left: 55%;
+}
+
+.centro {
+  grid-template-rows: auto 1fr auto;
+}
+
+.centro .titulo {
+  justify-self: center;
+  text-align: center;
+}
+
+.centro .titulo > * {
+  display: inline-block;
+}
+
+.centro .corpo {
+  grid-row: 3;
+  grid-template-columns: 1fr auto;
+  gap: 1rem 4rem;
+  align-items: end;
+  width: 100%;
+  max-width: none;
+  padding-right: 4.5rem;
+}
+
+.centro .corpo p {
+  max-width: 27rem;
+}
+
+/* Índice dos tratamentos, preso na lateral */
+
+.tratamentos {
+  position: relative;
+}
+
+.indice {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.indice ul {
+  position: sticky;
+  top: 50vh;
+  display: grid;
+  padding-right: 1.4rem;
+  translate: 0 -50%;
+  pointer-events: auto;
+}
+
+.indice a {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.7rem 0;
+  font-size: 0.9rem;
+  line-height: 1;
+  color: transparent;
+  transition: color 0.3s;
+}
+
+.indice a::after {
+  width: 1rem;
+  height: 2px;
+  content: '';
+  background: rgb(255 255 255 / 45%);
+  transition:
+    width 0.45s var(--saida),
+    background-color 0.3s;
+}
+
+.indice:hover a,
+.indice a:focus-visible {
+  color: var(--claro);
+}
+
+:global([data-cena='1']) .indice li:nth-child(1) a::after,
+:global([data-cena='2']) .indice li:nth-child(2) a::after,
+:global([data-cena='3']) .indice li:nth-child(3) a::after,
+:global([data-cena='4']) .indice li:nth-child(4) a::after {
+  width: 2.6rem;
+  background: var(--verde);
+}
+
+/* Etiquetas das partes do implante, posicionadas pela cena 3D */
+
+.etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: max-content;
+  padding-left: 4.9rem;
+  opacity: 0;
+  will-change: transform;
+}
+
+.etiqueta::before {
+  position: absolute;
+  top: 0;
+  left: 0.4rem;
+  width: 3.9rem;
+  height: 1px;
+  content: '';
+  background: linear-gradient(90deg, var(--verde), var(--claro));
+}
+
+.etiqueta::after {
+  position: absolute;
+  top: -3px;
+  left: 0.2rem;
+  width: 7px;
+  height: 7px;
+  content: '';
+  background: var(--verde);
+  border-radius: 50%;
+}
+
+.etiqueta strong,
+.etiqueta span {
+  display: block;
+  line-height: 1.25;
+  transform: translateY(-0.68em);
+}
+
+.etiqueta strong {
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.etiqueta span {
+  max-width: 13ch;
+  font-size: 0.95rem;
+  color: #d5dedc;
+}
+
+/* Escala de cor: o marcador anda junto com a faixa de luz */
+
+.escala {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  width: min(100%, 21rem);
+  padding-bottom: 1rem;
+}
+
+.escala span {
+  height: 3.7rem;
+  border-radius: 0.45rem 0.45rem 1.1rem 1.1rem;
+  box-shadow:
+    inset 0 0.5rem 0.7rem -0.3rem rgb(255 255 255 / 75%),
+    inset 0 -0.6rem 0.9rem -0.4rem rgb(90 55 15 / 35%);
+}
+
+.escala i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - 1.75rem) / 6);
+  height: 4px;
+  background: var(--verde);
+  border-radius: 99px;
+  transform: translateX(calc((500% + 1.75rem) * var(--clareado, 1)));
+}
+
+/* --- Celular: peça em cima, texto embaixo --- */
+
+@media (max-width: 859px) {
+  .capitulo {
+    height: 240vh;
+  }
+
+  .primeiro {
+    height: 170vh;
+  }
+
+  .cena {
+    padding-top: 5.5rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .abertura {
+    align-items: end;
+    padding-bottom: 4.4rem;
+  }
+
+  .manchete {
+    font-size: clamp(2.7rem, min(13.4vw, 8.4vh), 6rem);
+  }
+
+  .manchete strong {
+    max-width: none;
+  }
+
+  .apresenta p {
+    margin-top: 1.1rem;
+  }
+
+  .acoes {
+    margin-top: 1.2rem;
+  }
+
+  .acoes :global(.botao) {
+    flex: 1 1 auto;
+    padding-inline: 1.1rem;
+  }
+
+  .especialidades li {
+    padding: 0.8rem 0;
+  }
+
+  .indice {
+    display: none;
+  }
+
+  .esquerda,
+  .direita,
+  .centro {
+    grid-template-rows: none;
+    gap: 0.9rem;
+    align-content: end;
+    padding-left: var(--margem);
+  }
+
+  .titulo {
+    font-size: clamp(2.3rem, 11vw, 4rem);
+  }
+
+  .corpo {
+    gap: 1.1rem;
+  }
+
+  .centro .titulo {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .centro .corpo {
+    grid-row: auto;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    padding-right: 0;
+  }
+
+  .corpo :global(.botao) {
+    padding-inline: 1.05rem;
+    font-size: 1rem;
+  }
+
+  .escala span {
+    height: 2.4rem;
+  }
+
+  .etiqueta {
+    padding-left: 2.1rem;
+  }
+
+  .etiqueta::before {
+    width: 1.4rem;
+  }
+
+  .etiqueta strong {
+    font-size: 0.95rem;
+  }
+
+  .etiqueta span {
+    max-width: 11ch;
+    font-size: 0.8rem;
+  }
+}
+
+/* Janelas baixas: "começa aqui" numa linha só deixa o título respirar. */
+@media (max-height: 660px) and (min-width: 860px) {
+  .manchete {
+    font-size: clamp(3rem, min(8.2vw, (100svh - 19.5rem) / 2.95), 5.4rem);
+  }
+
+  .manchete strong {
+    max-width: none;
+  }
+
+  .abertura {
+    padding-top: 5.75rem;
+  }
+
+  .apresenta p {
+    max-width: 34rem;
+    margin-top: 1rem;
+  }
+
+  .acoes {
+    margin-top: 1rem;
+  }
+}
+
+/* Celular deitado: sem a faixa, os botões cabem na primeira tela. */
+@media (max-height: 480px) {
+  .abertura {
+    padding-top: 5.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .manchete {
+    font-size: clamp(2.4rem, (100svh - 14.5rem) / 2.95, 4rem);
+  }
+
+  .apresenta p {
+    max-width: 34rem;
+    margin-top: 0.6rem;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .acoes {
+    margin-top: 0.8rem;
+  }
+
+  .acoes :global(.botao) {
+    flex: none;
+    min-height: 2.75rem;
+  }
+
+  .especialidades {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 860px) {
+  .titulo {
+    font-size: 3rem;
+  }
+}
+
+/* Sem trechos presos: cada bloco mostra direto o resultado final */
+@media (prefers-reduced-motion: reduce) {
+  .capitulo,
+  .primeiro {
+    height: 115vh;
+  }
+
+  :global([data-palco='ativo']) .titulo > *,
+  :global([data-palco='ativo']) .corpo {
+    translate: none;
+  }
+}

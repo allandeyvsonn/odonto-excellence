@@ -1,0 +1,161 @@
+.secao {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 1.8rem clamp(2rem, 6vw, 6rem);
+  align-content: end;
+  min-height: 190vh;
+  padding: 62vh var(--margem) clamp(5rem, 9vw, 9rem);
+  overflow: clip;
+  color: var(--tinta);
+  background: var(--nevoa);
+}
+
+/* A sala amanhece: vem do escuro da seção anterior e se dissolve na névoa. */
+.sala {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: -1;
+  height: 135vh;
+  overflow: hidden;
+}
+
+.sala img {
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+  object-position: 40% 50%;
+}
+
+.sala::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background:
+    linear-gradient(transparent 38%, rgb(233 240 238 / 82%) 66%, var(--nevoa) 88%),
+    linear-gradient(var(--noite), rgb(7 11 11 / 55%) 12%, transparent 36%);
+}
+
+.titulo {
+  grid-column: 1 / -1;
+  max-width: 13ch;
+  font-size: clamp(2.8rem, 7vw, 7.25rem);
+}
+
+.titulo em {
+  color: var(--verde-escuro);
+}
+
+.texto {
+  display: grid;
+  grid-column: 2;
+  gap: 1.25rem;
+  justify-items: start;
+  max-width: 34rem;
+  font-size: var(--texto-g);
+  color: #2b3b38;
+}
+
+.texto :global(.botao) {
+  margin-top: 0.8rem;
+  font-size: 1.0625rem;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  grid-column: 1 / -1;
+  gap: 2rem;
+  justify-content: space-between;
+  padding-top: 2.4rem;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  border-top: 1px solid rgb(15 28 26 / 18%);
+}
+
+.numeros div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.numeros dt {
+  color: #40524e;
+}
+
+.numeros dd {
+  font-size: clamp(2.4rem, 4.6vw, 4.6rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .secao {
+      view-timeline: --sobre block;
+    }
+
+    .sala img {
+      transform-origin: 40% 60%;
+      animation: aproximar linear both;
+      animation-timeline: --sobre;
+    }
+
+    .numeros div {
+      animation: assentar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 12%;
+    }
+
+    .numeros div:nth-child(2) {
+      animation-range: entry 0% cover 14%;
+    }
+
+    .numeros div:nth-child(3) {
+      animation-range: entry 0% cover 16%;
+    }
+
+    .numeros div:nth-child(4) {
+      animation-range: entry 0% cover 18%;
+    }
+  }
+}
+
+@keyframes aproximar {
+  from {
+    transform: scale(1.35) translateY(-6%);
+  }
+
+  to {
+    transform: scale(1) translateY(6%);
+  }
+}
+
+@keyframes assentar {
+  from {
+    transform: translateY(5rem);
+  }
+}
+
+@media (max-width: 859px) {
+  .secao {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-top: 52vh;
+  }
+
+  .sala {
+    height: 95vh;
+  }
+
+  .texto {
+    grid-column: 1;
+  }
+
+  .numeros {
+    grid-template-columns: 1fr 1fr;
+  }
+}
