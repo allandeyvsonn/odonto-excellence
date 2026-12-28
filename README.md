@@ -8,7 +8,7 @@ A premium dental clinic landing page built with modern web technologies. Showcas
 - **Build Tool:** Vite 6
 - **3D:** Three.js, one real-time scene driven by scroll (lazy-loaded)
 - **Styling:** CSS Modules
-- **Typeface:** Mona Sans (self-hosted via Fontsource)
+- **Typefaces:** Inter and Playfair Display Italic (self-hosted via Fontsource)
 - **Icons:** Lucide React
 - **Language:** Portuguese (Brazilian)
 
@@ -45,29 +45,36 @@ The optimized build is generated in the `dist/` directory.
 src/
 ├── cena/                # 3D scene
 │   ├── cena.ts          # Scroll choreography, camera framing, render loop
-│   ├── materiais.ts     # Enamel, titanium, clear aligner and studio lighting
+│   ├── ambiente.ts      # Clinic photos, light, haze and dust behind the 3D objects
+│   ├── capsula.ts       # Fluted glass capsule from the opening
+│   ├── materiais.ts     # Enamel, titanium, gum, glass and studio lighting
 │   └── modelos.ts       # GLB loading
 ├── components/
 │   ├── Palco/           # Mounts the single canvas and moves it between sections
 │   ├── Jornada/         # Hero + the four treatments
 │   ├── BeforeAfter/     # Before/after comparison
 │   ├── About/ Testimonials/ FAQ/ FinalCTA/ Footer/ Navbar/ FloatingWhatsApp/
-├── conteudo.ts          # Contact links and chapter colors
+├── conteudo.ts          # Contact links
 └── index.css            # Design tokens and base styles
-scripts/modelos/         # Python that generates the 3D geometry
-public/modelos/          # Generated GLB + fallback images
+scripts/modelos/         # Generates the 3D geometry and the still frames
+public/ambiente/         # Clinic photos used behind the 3D scene
+public/modelos/          # Generated GLB
+public/quadros/          # Still frames of each chapter (desktop and phone)
 ```
 
 ## The 3D scene
 
-One canvas stays fixed while colored blocks scroll behind it, and each block changes what
-happens to the tooth: the root gives way to an implant, a porcelain veneer seats on an incisor,
-a band of light whitens it, and it joins an arch that straightens before the aligner fits.
+One canvas stays fixed behind the text. It draws a clinic photo per chapter (with focus, zoom,
+light and dust of its own) and the tooth in front of it: a glass capsule opens, the root gives way
+to an implant, a porcelain veneer seats on an incisor, a band of light whitens it, and it joins an
+arch that straightens before the aligner fits. A curved edge of glass wipes one photo into the next.
 
 - To change timing, edit the `suave(progress, start, end)` calls in `src/cena/cena.ts`.
 - To change the shapes, edit `scripts/modelos/gerar_dentes.py` and run `scripts/modelos/gerar.sh`.
-- With `prefers-reduced-motion`, each block shows its final state with no scroll animation.
-- Without WebGL, the images in `public/modelos/*.webp` are shown instead.
+- With `prefers-reduced-motion`, each chapter shows its final state with no scroll animation.
+- Without WebGL, the still frames in `public/quadros/` are shown instead. After changing the scene,
+  regenerate them with `scripts/modelos/quadros.cjs`.
+- Photo framing and light color per chapter live in `JANELAS` and `LUZES`, in `src/cena/ambiente.ts`.
 
 ## Available Scripts
 
@@ -86,6 +93,11 @@ The site is deployable to any static hosting (Netlify, Vercel, GitHub Pages, etc
 npm run build
 # Deploy dist/ folder to your hosting provider
 ```
+
+## Credits
+
+Clinic and smile photos in `public/ambiente/` are from [Unsplash](https://unsplash.com/license),
+color graded for this page.
 
 ## License
 

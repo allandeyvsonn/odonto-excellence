@@ -1,7 +1,8 @@
 .rodape {
   padding: clamp(4rem, 7vw, 6.5rem) var(--margem) 2rem;
-  color: #ffe3e6;
-  background: var(--vinho);
+  color: var(--sobre-noite);
+  background: var(--noite);
+  border-top: 1px solid rgb(255 255 255 / 10%);
 }
 
 .grade {
@@ -14,16 +15,19 @@
   margin-bottom: 0.7rem;
   font-size: var(--titulo-m);
   font-weight: 660;
-  font-stretch: 116%;
   line-height: 0.95;
   letter-spacing: -0.045em;
   color: var(--claro);
 }
 
+.marca span {
+  color: var(--verde);
+}
+
 .rodape h2 {
+  font-weight: 650;
   margin-bottom: 1rem;
   font-size: 1.15rem;
-  font-stretch: 104%;
   letter-spacing: -0.01em;
   color: var(--claro);
 }
@@ -60,7 +64,7 @@
 }
 
 .redes a:hover {
-  background: #6d1a37;
+  background: #17322d;
 }
 
 .fim {

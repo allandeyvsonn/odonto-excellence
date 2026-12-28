@@ -36,7 +36,9 @@ export default function FAQ() {
   return (
     <section id="faq" data-tinta="escura" className={styles.secao}>
       <div className={styles.cabeca}>
-        <h2 className={styles.titulo}>Dúvidas frequentes</h2>
+        <h2 className={styles.titulo}>
+          Dúvidas <em>frequentes</em>
+        </h2>
         <p>Esclareça suas principais dúvidas sobre nossos tratamentos</p>
       </div>
 

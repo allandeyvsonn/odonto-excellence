@@ -6,7 +6,9 @@ export default function Footer() {
     <footer data-tinta="clara" className={styles.rodape}>
       <div className={styles.grade}>
         <div>
-          <p className={styles.marca}>Odonto Excellence</p>
+          <p className={styles.marca}>
+            <span>Odonto</span>Excellence
+          </p>
           <p>Clínica odontológica premium em São Paulo</p>
           <div className={styles.redes}>
             <a href="#" aria-label="Instagram">

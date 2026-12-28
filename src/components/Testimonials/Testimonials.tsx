@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Star } from 'lucide-react';
 import styles from './Testimonials.module.css';
 
 const foto = (id: string) =>
@@ -32,8 +33,25 @@ export default function Testimonials() {
   const [atual, setAtual] = useState(0);
 
   return (
-    <section id="depoimentos" data-tinta="escura" className={styles.secao}>
-      <h2 className={styles.titulo}>O que dizem nossos pacientes</h2>
+    <section id="depoimentos" data-tinta="clara" className={`${styles.secao} grao`}>
+      <img
+        className={styles.fundo}
+        src="/ambiente/lentes.webp"
+        alt=""
+        width="2000"
+        height="1250"
+        loading="lazy"
+      />
+      <h2 className={styles.titulo}>
+        O que dizem <em>nossos pacientes</em>
+      </h2>
+
+      <p className={styles.estrelas}>
+        <span className="so-leitor">Nota 5 de 5</span>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star key={n} size={22} aria-hidden="true" />
+        ))}
+      </p>
 
       {/* As três citações dividem a mesma célula: a altura não pula ao trocar. */}
       <div className={styles.citacoes} aria-live="polite">

@@ -7,20 +7,16 @@ const GARANTIAS = ['Avaliação 100% gratuita', 'Sem compromisso', '+2.000 pacie
 
 export default function FinalCTA() {
   return (
-    <section data-chamada data-tinta="escura" className={styles.secao}>
+    <section data-chamada data-tinta="clara" className={styles.secao}>
       <h2 className={styles.titulo}>
-        <span>Pronto pra transformar</span> <span>seu sorriso?</span>
+        <span>Pronto pra transformar</span> <em>seu sorriso?</em>
       </h2>
 
       <div className={styles.palco} data-lugar="final" aria-hidden="true">
-        <img
-          className={styles.reserva}
-          src="/modelos/abertura.webp"
-          alt=""
-          width="900"
-          height="900"
-          loading="lazy"
-        />
+        <picture className={styles.reserva}>
+          <source media="(max-width: 859px)" srcSet="/quadros/final-celular.webp" />
+          <img src="/quadros/final.webp" alt="" width="1600" height="1000" loading="lazy" />
+        </picture>
       </div>
 
       <div className={styles.texto}>
@@ -39,11 +35,11 @@ export default function FinalCTA() {
       </div>
 
       <div className={styles.contato}>
-        <a href={WHATSAPP} className="botao">
+        <a href={WHATSAPP} className={`botao ${styles.whatsapp}`}>
           <WhatsApp />
           Agendar pelo WhatsApp
         </a>
-        <a href={TELEFONE} className={`botao ${styles.telefone}`}>
+        <a href={TELEFONE} className={`botao contorno`}>
           <Phone size={20} aria-hidden="true" />
           Ligar para a clínica
         </a>

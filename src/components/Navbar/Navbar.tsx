@@ -61,7 +61,7 @@ export default function Navbar() {
       data-recolhida={recolhida && !aberto}
     >
       <a href="#" className={styles.marca} onClick={() => setAberto(false)}>
-        Odonto Excellence
+        <span>Odonto</span>Excellence
       </a>
 
       <nav className={styles.links} aria-label="Principal">

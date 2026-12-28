@@ -6,10 +6,10 @@
   display: grid;
   width: 3.5rem;
   height: 3.5rem;
-  color: var(--tinta);
-  background: var(--claro);
+  color: #06271a;
+  background: #25d366;
   border-radius: 50%;
-  box-shadow: 0 0.6rem 1.6rem -0.5rem rgb(53 6 22 / 45%);
+  box-shadow: 0 0.6rem 1.6rem -0.5rem rgb(0 0 0 / 60%);
   scale: 0;
   transition: scale 0.35s var(--saida);
   place-items: center;

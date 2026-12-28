@@ -1,42 +1,52 @@
 .secao {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
   min-height: 100vh;
-  min-height: max(100svh, 44rem);
-  padding: clamp(5rem, 8vw, 7.5rem) var(--margem) clamp(2.5rem, 5vw, 4rem);
+  min-height: max(100svh, 46rem);
+  padding: clamp(4rem, 5.5vw, 6rem) var(--margem) clamp(2.5rem, 5vw, 4rem);
   overflow: hidden;
-  background: var(--rosa);
+  background: var(--noite);
 }
 
 .titulo {
-  display: flex;
-  flex-direction: column;
   grid-column: 1 / -1;
-  font-size: clamp(2.7rem, 7.4vw, 8rem);
-  line-height: 0.92;
+  font-size: clamp(2.6rem, 4.75vw, 6rem);
+  text-align: center;
+  line-height: 0.96;
   letter-spacing: -0.045em;
+  text-shadow: 0 0.1em 0.7em rgb(7 11 11 / 60%);
 }
 
-.titulo span:last-child {
-  align-self: flex-end;
+.titulo em {
+  font-size: 1.12em;
 }
 
 .palco {
   position: absolute;
-  inset: 20% 0 0;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
 }
 
-.reserva {
+.palco::after {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(72vh, 50vw);
-  height: auto;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  z-index: 1;
+  content: '';
+  background: linear-gradient(transparent 55%, rgb(7 11 11 / 88%) 88%, var(--noite));
+}
+
+.reserva,
+.reserva img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 :global([data-palco='ativo']) .reserva {
@@ -45,8 +55,6 @@
 
 .texto,
 .contato {
-  position: relative;
-  z-index: 1;
   grid-row: 3;
   align-self: end;
   max-width: 24rem;
@@ -54,7 +62,8 @@
 
 .texto p {
   font-size: var(--texto-g);
-  line-height: 1.42;
+  line-height: 1.5;
+  color: #dbe4e2;
 }
 
 .texto ul {
@@ -70,6 +79,10 @@
   align-items: center;
 }
 
+.texto svg {
+  color: var(--verde);
+}
+
 .contato {
   display: grid;
   gap: 0.75rem;
@@ -77,37 +90,31 @@
 }
 
 .contato p {
+  color: var(--sobre-noite);
   text-align: center;
 }
 
-.contato .telefone {
-  --fundo: var(--claro);
-  --texto: var(--tinta);
-  --realce: #ffd9de;
+.contato .whatsapp {
+  --fundo: #25d366;
+  --texto: #06271a;
+  --realce: #7bf2a6;
 }
 
 @media (max-width: 859px) {
   .secao {
-    grid-template-rows: auto 20rem auto auto;
+    grid-template-rows: auto 46svh auto auto;
     grid-template-columns: 1fr;
     gap: 1.5rem;
     min-height: 0;
   }
 
-  .titulo {
-    display: block;
-    font-size: clamp(2.6rem, 12.4vw, 5rem);
-  }
-
   .palco {
-    position: relative;
-    inset: auto;
-    grid-row: 2;
-    margin-inline: calc(var(--margem) * -1);
+    bottom: auto;
+    height: calc(46svh + 19rem);
   }
 
-  .reserva {
-    width: 20rem;
+  .titulo {
+    font-size: clamp(2.3rem, 10.8vw, 5rem);
   }
 
   .contato {

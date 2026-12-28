@@ -515,10 +515,15 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
-"@fontsource-variable/mona-sans@^6.0.1":
+"@fontsource-variable/inter@^6.0.1":
   version "6.0.1"
-  resolved "https://registry.yarnpkg.com/@fontsource-variable/mona-sans/-/mona-sans-6.0.1.tgz#673dc8a386d635fc1b62ddb5c01ea7ed04889cd9"
-  integrity sha512-hYYj+Dg5VX/gN7OEiTF6c8zpXCpZwbE3GyNQmvFQLCklv4TkeqW7G29jyZ1vS9cE8f39Ff1Wt5U4RhCCerQkug==
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/inter/-/inter-6.0.1.tgz#eefe3985e75ee0edb7d2c767b95e3804ccb360c7"
+  integrity sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==
+
+"@fontsource-variable/playfair-display@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/playfair-display/-/playfair-display-6.0.1.tgz#f6ac3dfef94f084712b2ff06c5bc8b0a22e87dcb"
+  integrity sha512-B4OlQd9TevJ37IcT9n5Bdxh5UCnnALbQ2v+c5GLtAiblL0QptKZ6oMN5LpZQt3qZygaCP2vzSXKiXNd66GtylQ==
 
 "@humanfs/core@^0.19.1":
   version "0.19.1"

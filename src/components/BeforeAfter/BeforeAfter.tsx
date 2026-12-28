@@ -34,11 +34,24 @@ export default function BeforeAfter() {
   }, []);
 
   return (
-    <section id="resultados" ref={secao} data-tinta="clara" className={styles.secao}>
-      <div className={styles.fixo}>
-        <h2 className={styles.titulo}>Resultados reais dos nossos pacientes</h2>
+    <section
+      id="resultados"
+      ref={secao}
+      data-tinta="clara"
+      className={styles.secao}
+      style={{ '--corte': `${posicao}%`, '--claro-depois': 1 - posicao / 100 } as CSSProperties}
+    >
+      <div className={`${styles.fixo} grao`}>
+        {/* A própria foto, ampliada e fora de foco, ilumina a sala em volta. */}
+        <div className={styles.ambiente} aria-hidden="true">
+          <img src="/antes.png" alt="" width="1108" height="722" loading="lazy" />
+          <img src="/depois.png" alt="" width="1108" height="722" loading="lazy" />
+        </div>
+        <h2 className={styles.titulo}>
+          Resultados <em>reais</em> <strong>dos nossos pacientes</strong>
+        </h2>
 
-        <div className={styles.quadro} style={{ '--corte': `${posicao}%` } as CSSProperties}>
+        <div className={styles.quadro}>
           <img src="/depois.png" alt="Sorriso depois do tratamento" width="1108" height="722" />
           <img
             src="/antes.png"

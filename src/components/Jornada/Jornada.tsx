@@ -1,43 +1,75 @@
+import { type ReactNode } from 'react';
 import { WHATSAPP } from '../../conteudo';
 import styles from './Jornada.module.css';
 
-const TRATAMENTOS = [
+const TRATAMENTOS: {
+  id: string;
+  lado: 'esquerda' | 'direita' | 'centro';
+  nome: string;
+  titulo: ReactNode;
+  texto: string;
+  acao: string;
+}[] = [
   {
     id: 'implantes',
-    cor: 'cobalto',
     lado: 'esquerda',
-    titulo: 'Implantes dentários',
+    nome: 'Implantes dentários',
+    titulo: (
+      <>
+        <span>Implantes</span> <em>dentários</em>
+      </>
+    ),
     texto:
       'Recupere sua função mastigatória e estética com implantes de titânio de alta precisão e durabilidade.',
     acao: 'Conversar sobre implantes',
   },
   {
     id: 'lentes',
-    cor: 'vinho',
     lado: 'esquerda',
-    titulo: 'Lentes de contato',
+    nome: 'Lentes de contato',
+    titulo: (
+      <>
+        <span>Lentes de</span> <em>contato</em>
+      </>
+    ),
     texto:
       'Facetas ultrafinas de porcelana para corrigir cor, formato e alinhamento em poucas sessões.',
     acao: 'Conversar sobre lentes',
   },
   {
     id: 'clareamento',
-    cor: 'gesso',
     lado: 'direita',
-    titulo: 'Clareamento a laser',
+    nome: 'Clareamento a laser',
+    titulo: (
+      <>
+        <span>Clareamento</span> <em>a laser</em>
+      </>
+    ),
     texto: 'Dentes mais brancos e brilhantes com tecnologia segura que não causa sensibilidade.',
     acao: 'Conversar sobre clareamento',
   },
   {
     id: 'ortodontia',
-    cor: 'jade',
     lado: 'centro',
-    titulo: 'Ortodontia invisível',
+    nome: 'Ortodontia invisível',
+    titulo: (
+      <>
+        <span>Ortodontia</span> <em>invisível</em>
+      </>
+    ),
     texto:
       'Alinhadores transparentes sob medida para um tratamento discreto, rápido e confortável.',
     acao: 'Conversar sobre alinhadores',
   },
-] as const;
+];
+
+const ESPECIALIDADES = [
+  'Implantodontia',
+  'Ortodontia',
+  'Periodontia',
+  'Endodontia',
+  'Estética dental',
+];
 
 const PARTES = [
   { peca: 'coroa', nome: 'Coroa', papel: 'a parte que aparece' },
@@ -50,32 +82,53 @@ const ESCALA = ['#cfa866', '#dcbc83', '#e6cd9f', '#eedcba', '#f5ebd6', '#fdfaf3'
 const conversa = (tema: string) =>
   `${WHATSAPP}?text=${encodeURIComponent(`Olá! Gostaria de saber mais sobre ${tema.toLowerCase()}.`)}`;
 
+/** Quadro parado da cena: aparece até o 3D carregar e quando não há WebGL. */
+function Reserva({ nome, primeira = false }: { nome: string; primeira?: boolean }) {
+  return (
+    <picture className={styles.reserva}>
+      <source media="(max-width: 859px)" srcSet={`/quadros/${nome}-celular.webp`} />
+      <img
+        src={`/quadros/${nome}.webp`}
+        alt=""
+        width="1600"
+        height="1000"
+        fetchPriority={primeira ? 'high' : 'auto'}
+        loading={primeira ? 'eager' : 'lazy'}
+      />
+    </picture>
+  );
+}
+
 /**
- * Abertura e tratamentos numa sequência só: o objeto 3D fica parado no palco e
- * cada bloco de cor que sobe muda o que acontece com ele.
+ * Abertura e tratamentos numa sequência só: a cena 3D fica fixa atrás do texto
+ * e o scroll leva a câmera de um ambiente da clínica para o outro.
  */
 export default function Jornada() {
   return (
     <div className={styles.jornada}>
+      <div className={styles.trilho} aria-hidden="true">
+        <div className={styles.palco} data-lugar="jornada">
+          {PARTES.map((p) => (
+            <div key={p.peca} className={styles.etiqueta} data-etiqueta={p.peca}>
+              <strong>{p.nome}</strong>
+              <span>{p.papel}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <section
         data-capitulo
         data-chamada
-        data-tinta="escura"
-        className={`${styles.capitulo} ${styles.rosa}`}
+        data-tinta="clara"
+        className={`${styles.capitulo} ${styles.primeiro}`}
       >
         <div className={`${styles.cena} ${styles.abertura}`}>
-          <h1 className={styles.manchete}>
-            <span>Seu novo sorriso</span> <span>começa aqui</span>
-          </h1>
-          <img
-            className={styles.reserva}
-            src="/modelos/abertura.webp"
-            alt=""
-            width="900"
-            height="900"
-            fetchPriority="high"
-          />
-          <div className={styles.chamada}>
+          <Reserva nome="abertura" primeira />
+          <div className={styles.apresenta}>
+            <h1 className={styles.manchete}>
+              <span>Seu novo</span> <em>sorriso</em> <strong>começa aqui</strong>
+            </h1>
             <p>
               Especialistas em implantes dentários e lentes de contato com tecnologia de ponta para
               transformar sua autoestima.
@@ -84,33 +137,49 @@ export default function Jornada() {
               <a href={WHATSAPP} className="botao">
                 Agendar avaliação
               </a>
-              <a href="#servicos" className="link">
+              <a href="#servicos" className="botao contorno">
                 Ver tratamentos
               </a>
+            </div>
+          </div>
+
+          <div className={styles.especialidades}>
+            <span className="so-leitor">Especialidades: {ESPECIALIDADES.join(', ')}</span>
+            <div aria-hidden="true">
+              {[0, 1].map((volta) => (
+                <ul key={volta}>
+                  {[...ESPECIALIDADES, ...ESPECIALIDADES].map((e, i) => (
+                    <li key={i}>{e}</li>
+                  ))}
+                </ul>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      <div id="servicos">
+      <div id="servicos" className={styles.tratamentos}>
+        <nav className={styles.indice} aria-label="Tratamentos">
+          <ul>
+            {TRATAMENTOS.map((t) => (
+              <li key={t.id}>
+                <a href={`#${t.id}`}>{t.nome}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         {TRATAMENTOS.map((t) => (
           <section
             key={t.id}
             id={t.id}
             data-capitulo
-            data-tinta={t.cor === 'gesso' ? 'escura' : 'clara'}
+            data-tinta="clara"
             aria-labelledby={`${t.id}-titulo`}
-            className={`${styles.capitulo} ${styles[t.cor]}`}
+            className={styles.capitulo}
           >
             <div className={`${styles.cena} ${styles[t.lado]}`}>
-              <img
-                className={styles.reserva}
-                src={`/modelos/${t.id}.webp`}
-                alt=""
-                width={t.lado === 'centro' ? 1200 : 900}
-                height="900"
-                loading="lazy"
-              />
+              <Reserva nome={t.id} />
               <h2 id={`${t.id}-titulo`} className={styles.titulo}>
                 {t.titulo}
               </h2>
@@ -124,24 +193,13 @@ export default function Jornada() {
                     <i />
                   </div>
                 )}
-                <a href={conversa(t.titulo)} className="link">
+                <a href={conversa(t.nome)} className="botao contorno">
                   {t.acao}
                 </a>
               </div>
             </div>
           </section>
         ))}
-      </div>
-
-      <div className={styles.trilho} aria-hidden="true">
-        <div className={styles.palco} data-lugar="jornada">
-          {PARTES.map((p) => (
-            <div key={p.peca} className={styles.etiqueta} data-etiqueta={p.peca}>
-              <strong>{p.nome}</strong>
-              <span>{p.papel}</span>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );

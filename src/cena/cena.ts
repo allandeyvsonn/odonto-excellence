@@ -1,6 +1,15 @@
 import * as THREE from 'three';
-import { CORES } from '../conteudo';
-import { criarEsmalte, criarEstudio, criarTitanio, criarTransparente } from './materiais';
+import { Ambiente } from './ambiente';
+import { Capsula } from './capsula';
+import {
+  criarEsmalte,
+  criarEstudio,
+  criarGengiva,
+  criarHalo,
+  criarTitanio,
+  criarVidro,
+  SOL,
+} from './materiais';
 import { carregarPecas, type NomePeca, type Pecas } from './modelos';
 
 export type Modo = 'jornada' | 'final';
@@ -16,11 +25,9 @@ interface Opcoes {
   capitulos: HTMLElement[];
   etiquetas: Etiqueta[];
   reduzido: boolean;
+  /** Recebe `data-cena` com o índice do capítulo em cena. */
+  raiz: HTMLElement;
 }
-
-const FUNDOS = [CORES.rosa, CORES.cobalto, CORES.vinho, CORES.gesso, CORES.jade].map(
-  (c) => new THREE.Color(c),
-);
 
 // Saída de gerar_dentes.py: posição e giro de cada dente (lado direito).
 const ARCADA: [NomePeca, number, number, number][] = [
@@ -65,7 +72,11 @@ export class Cena {
   private renderer: THREE.WebGLRenderer;
   private cena = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
-  private fundo = { value: FUNDOS[0].clone() };
+  private ambiente: Ambiente;
+  private contraluz = new THREE.DirectionalLight('#fff', 2.4);
+  private sol = new THREE.DirectionalLight('#fff4e6', 2.05);
+  private alvo = new THREE.Vector3();
+  private mergulho = 0;
 
   private molar = new THREE.Group();
   private coroa!: THREE.Mesh;
@@ -78,9 +89,11 @@ export class Cena {
   private incisivo!: ReturnType<typeof criarEsmalte>;
   private vizinhos!: ReturnType<typeof criarEsmalte>;
   private faceta!: THREE.Mesh;
-  private facetaMat!: ReturnType<typeof criarTransparente>;
+  private facetaMat!: THREE.MeshPhysicalMaterial;
   private alinhador!: THREE.Mesh;
-  private alinhadorMat!: ReturnType<typeof criarTransparente>;
+  private alinhadorMat!: THREE.MeshPhysicalMaterial;
+  private halo = criarHalo();
+  private capsula = new Capsula();
   private gengiva!: THREE.Mesh;
 
   private modo: Modo = 'jornada';
@@ -105,7 +118,10 @@ export class Cena {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.transmissionResolutionScale = 0.6;
+    this.renderer.shadowMap.enabled = true;
     this.dpr = Math.min(window.devicePixelRatio, 1.75);
     this.camera.position.z = DISTANCIA;
 
@@ -113,9 +129,25 @@ export class Cena {
     this.cena.environment = estudio.texture;
     this.descartar.push(() => estudio.dispose());
 
-    const sol = new THREE.DirectionalLight('#fff', 1.6);
-    sol.position.set(-3, 5, 5);
-    this.cena.add(sol, this.molar, this.arcada);
+    this.sol.position.copy(SOL).multiplyScalar(1.6);
+    this.sol.castShadow = true;
+    this.sol.shadow.mapSize.set(1024, 1024);
+    this.sol.shadow.radius = 5;
+    this.sol.shadow.bias = -0.0006;
+    this.sol.shadow.normalBias = 0.025;
+    const s = this.sol.shadow.camera;
+    [s.left, s.right, s.top, s.bottom, s.near, s.far] = [-4.5, 4.5, 4, -4, 1, 24];
+    this.contraluz.position.set(6, 2, -5);
+    this.ambiente = new Ambiente(window.innerWidth < 860);
+    this.cena.add(
+      this.sol,
+      this.sol.target,
+      this.contraluz,
+      this.molar,
+      this.arcada,
+      this.ambiente.grupo,
+      this.capsula.grupo,
+    );
 
     const mover = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
@@ -135,7 +167,9 @@ export class Cena {
   }
 
   async carregar(url: string) {
-    this.montar(await carregarPecas(url));
+    const primeira = this.modo === 'final' ? [5] : [0, 1];
+    const [pecas] = await Promise.all([carregarPecas(url), this.ambiente.carregar(primeira)]);
+    this.montar(pecas);
     await this.renderer.compileAsync(this.cena, this.camera);
     this.pronto = true;
     this.inicio = performance.now();
@@ -146,25 +180,41 @@ export class Cena {
   }
 
   private montar(p: Pecas) {
-    const fundo = this.fundo;
-    const porcelana = criarEsmalte({ cor: '#f6f3ed', sulco: '#c9a987', fundo });
-    const dentina = criarEsmalte({
-      cor: '#ead9bb',
-      sulco: '#a98360',
+    const fundo = this.ambiente.luz;
+    const porcelana = criarEsmalte({
+      cor: '#f4efe6',
+      sulco: '#a9835c',
       fundo,
-      aspereza: 0.45,
-      translucido: 0,
+      gola: [0.45, -0.15],
     });
-    const titanio = criarTitanio();
+    const dentina = criarEsmalte({
+      cor: '#dcc59c',
+      sulco: '#8d6844',
+      fundo,
+      aspereza: 0.58,
+      translucido: 0,
+      raiz: true,
+    });
 
     this.coroa = new THREE.Mesh(p.coroa, porcelana.material);
     this.raiz = new THREE.Mesh(p.raiz, dentina.material);
-    this.parafuso = new THREE.Mesh(p.parafuso, titanio);
-    this.pilar = new THREE.Mesh(p.pilar, titanio);
+    this.parafuso = new THREE.Mesh(p.parafuso, criarTitanio('#aeb4bd', 0.36));
+    this.pilar = new THREE.Mesh(p.pilar, criarTitanio('#d9ab58', 0.24));
     this.molar.add(this.coroa, this.raiz, this.parafuso, this.pilar);
 
-    this.incisivo = criarEsmalte({ cor: '#f6f3ed', sulco: '#c9a987', fundo, colo: 1.02 });
-    this.vizinhos = criarEsmalte({ cor: '#f6f3ed', sulco: '#c9a987', fundo });
+    this.incisivo = criarEsmalte({
+      cor: '#f4efe6',
+      sulco: '#b08a63',
+      fundo,
+      colo: 1.02,
+      gola: [0.45, 1.05],
+    });
+    this.vizinhos = criarEsmalte({
+      cor: '#f4efe6',
+      sulco: '#b08a63',
+      fundo,
+      gola: [0.45, 1.05],
+    });
     this.vizinhos.uniformes.uCorte.value = 1.4;
 
     for (const lado of [1, -1] as const) {
@@ -185,25 +235,24 @@ export class Cena {
       });
     }
 
-    this.facetaMat = criarTransparente('#ffffff', 0.4, 1);
-    this.faceta = new THREE.Mesh(p.faceta, this.facetaMat.material);
+    this.facetaMat = criarVidro('#fffaf2', 0.75, 0.25);
+    this.faceta = new THREE.Mesh(p.faceta, this.facetaMat);
     this.faceta.renderOrder = 2;
     this.dentes[0].obj.add(this.faceta);
 
-    this.alinhadorMat = criarTransparente('#e6f6ff', 0.14, 0.8);
-    this.alinhador = new THREE.Mesh(p.alinhador, this.alinhadorMat.material);
+    this.alinhadorMat = criarVidro('#e2f6fb', 1, 0.05, 0.75);
+    this.alinhador = new THREE.Mesh(p.alinhador, this.alinhadorMat);
     this.alinhador.renderOrder = 3;
-    this.gengiva = new THREE.Mesh(
-      p.gengiva,
-      new THREE.MeshPhysicalMaterial({
-        color: '#dd6675',
-        roughness: 0.38,
-        clearcoat: 0.8,
-        clearcoatRoughness: 0.22,
-        envMapIntensity: 0.6,
-      }),
-    );
-    this.arcada.add(this.alinhador, this.gengiva);
+    this.gengiva = new THREE.Mesh(p.gengiva, criarGengiva(fundo));
+    this.arcada.add(this.alinhador, this.gengiva, this.halo.malha);
+
+    for (const grupo of [this.molar, this.arcada]) {
+      grupo.traverse((o) => {
+        if (!(o instanceof THREE.Mesh) || (o.material as THREE.Material).transparent) return;
+        o.castShadow = true;
+        o.receiveShadow = true;
+      });
+    }
   }
 
   definirModo(modo: Modo, visivel: boolean) {
@@ -222,6 +271,7 @@ export class Cena {
     this.renderer.setSize(this.largura, this.altura, false);
     this.camera.aspect = this.largura / this.altura;
     this.camera.updateProjectionMatrix();
+    this.ambiente.medir(this.largura, this.altura, this.dpr, FOV, this.largura < 860);
     this.medidas = this.op.capitulos.map((el) => ({
       topo: el.getBoundingClientRect().top + window.scrollY,
       altura: el.offsetHeight,
@@ -262,6 +312,7 @@ export class Cena {
     const tempo = this.op.reduzido ? 0 : (agora - this.inicio) / 1000;
     if (this.modo === 'final') this.posarFinal(tempo);
     else this.posarJornada(tempo);
+    this.posarCamera();
     this.renderer.render(this.cena, this.camera);
     if (this.modo === 'jornada') this.posicionarEtiquetas();
   }
@@ -272,9 +323,34 @@ export class Cena {
     if (this.lentos > 40 && this.dpr > 0.8) {
       this.dpr = Math.max(0.8, this.dpr * 0.8);
       this.lentos = 0;
-      this.renderer.setPixelRatio(this.dpr);
-      this.renderer.setSize(this.largura, this.altura, false);
+      if (this.dpr < 1) this.sol.castShadow = false;
+      this.medir();
     }
+  }
+
+  /** Aproxima a câmera em linha reta até a peça: ela cresce sem sair do lugar. */
+  private posarCamera() {
+    const k = this.mergulho;
+    this.camera.position.set(this.alvo.x * k, this.alvo.y * k, DISTANCIA * (1 - k));
+    this.sol.target.position.copy(this.alvo);
+    this.sol.position.copy(SOL).multiplyScalar(1.6).add(this.alvo);
+    this.contraluz.color.copy(this.ambiente.luz.value);
+  }
+
+  private posarAmbiente(de: number, para: number, passa: number, fica: number, tempo: number) {
+    this.ambiente.posar({
+      de,
+      para,
+      passa,
+      fica,
+      tempo,
+      rolagem: this.op.reduzido ? 0 : this.rolagem / this.altura,
+      ponteiro: this.ponteiro,
+      alvo: {
+        x: 0.5 + this.alvo.x / (ALTURA * this.camera.aspect),
+        y: 0.5 + this.alvo.y / ALTURA,
+      },
+    });
   }
 
   /** entra: 0→1 enquanto o bloco sobe na tela. fica: 0→1 enquanto está preso. */
@@ -310,28 +386,42 @@ export class Cena {
     const { sx, sy } = this.ponteiro;
     const flutua = Math.sin(tempo * 0.9) * 0.05;
 
-    this.fundo.value.copy(FUNDOS[0]);
-    for (let i = 1; i < 5; i++) this.fundo.value.lerp(FUNDOS[i], suave(c[i].entra, 0.25, 0.75));
+    // Capítulo em cena e a passagem para o seguinte.
+    let atual = 0;
+    while (atual < 4 && c[atual + 1].entra >= 1) atual++;
+    const proximo = Math.min(atual + 1, 4);
+    const passa = proximo === atual ? 0 : c[proximo].entra;
+    this.op.capitulos.forEach((el, i) => {
+      el.style.setProperty('--entra', c[i].entra.toFixed(3));
+      el.style.setProperty('--sai', (i < 4 ? c[i + 1].entra : 0).toFixed(3));
+    });
+    this.op.raiz.dataset.cena = String(passa > 0.5 ? proximo : atual);
+    const pulo = Math.sin(passa * Math.PI) ** 2;
 
     // --- Molar: abertura e implante
     const ir = suave(c[1].entra, 0.05, 1);
     const sai = c[2].entra;
     const f = c[1].fica;
     this.molar.visible = sai < 1;
+    this.capsula.grupo.visible = false;
     if (this.molar.visible) {
       const giroInicial = this.op.reduzido ? 0 : (1 - saida(faixa(tempo, 0, 2.2))) * -Math.PI * 2;
       const heroi = c[0].fica;
-      const esc = lerp(q.estreito ? (this.altura < 720 ? 1.08 : 1.32) : 1.62, 1.16, ir) * q.escala;
+      const esc = lerp(q.estreito ? 0.86 : 0.98, 1.16, ir) * q.escala;
       this.molar.scale.setScalar(esc);
       this.molar.position.set(
-        lerp(0, q.x, ir),
-        lerp(q.estreito ? q.y * (this.altura < 720 ? 0.55 : 0.68) : 0.12, q.y + 0.1, ir) +
-          flutua * (1 - f) +
-          sai * ALTURA,
+        lerp(q.estreito ? 0 : q.larguraMundo * 0.135, q.x, ir),
+        lerp(q.estreito ? q.y + 0.1 : -0.1, q.y + 0.1, ir) + flutua * (1 - f) + sai * ALTURA,
         0,
       );
+      this.alvo.copy(this.molar.position);
+      const tampa = this.op.reduzido ? 1 : saida(faixa(tempo, 0.5, 2.6));
+      const parte = suave(heroi * 0.45 + ir * 0.75, 0.25, 0.85);
+      this.capsula.grupo.position.copy(this.molar.position).y -= 0.28 * esc;
+      this.capsula.grupo.scale.setScalar(esc);
+      this.capsula.posar(tampa * (0.8 + heroi * 0.4), parte, -0.35 + sx * 0.25 + tempo * 0.05);
       this.molar.rotation.set(
-        lerp(0.52 - heroi * 0.2, 0.16, ir) + sy * 0.12,
+        lerp(0.3 - heroi * 0.1, 0.16, ir) + sy * 0.12,
         lerp(-0.5 + heroi * 0.9, Math.PI * 2 - 0.45, ir) + f * 0.9 + sx * 0.28 + giroInicial,
         lerp(-0.14, 0, ir),
       );
@@ -358,7 +448,12 @@ export class Cena {
     const paraEsq = suave(c[3].entra, 0.05, 1);
     const abreArco = suave(c[4].entra, 0.15, 1);
     this.arcada.visible = entraLente > 0;
-    if (!this.arcada.visible) return;
+    if (!this.arcada.visible) {
+      // Mergulha no dente na passagem e chega perto da rosca enquanto ela gira.
+      this.mergulho = pulo * 0.42 + Math.sin(suave(f, 0.05, 0.5) * Math.PI) * 0.16;
+      this.posarAmbiente(atual, proximo, passa, c[atual].fica, tempo);
+      return;
+    }
 
     const lente = suave(c[2].fica, 0.08, 0.72);
     const claro = c[3].fica;
@@ -377,7 +472,7 @@ export class Cena {
       lerp(xSolo, 0, abreArco),
       lerp(
         q.y - 1.0 * escSolo + flutua,
-        q.estreito ? q.y - 0.7 * escArco : -0.98 * escArco,
+        q.estreito ? q.y - 0.7 * escArco : -1.16 * escArco,
         abreArco,
       ) -
         (1 - entraLente) * ALTURA,
@@ -390,6 +485,17 @@ export class Cena {
       lerp(giroClaro, lerp(-0.42, 0.22, suave(orto, 0, 1)), abreArco) + sx * 0.22,
       0,
     );
+
+    this.alvo.set(
+      lerp(xSolo, 0, abreArco),
+      lerp(q.y, q.estreito ? q.y : 0, abreArco) - (1 - entraLente) * ALTURA * 0.5,
+      0,
+    );
+    const perto = Math.sin(suave(lente, 0.25, 1) * Math.PI) * 0.2 * (1 - paraEsq);
+    const varredura = Math.sin(faixa(claro, 0.05, 0.85) * Math.PI) * 0.14 * (1 - abreArco);
+    this.mergulho =
+      perto + varredura + (passa < 1 && atual > 1 ? pulo * 0.22 : 0) + suave(orto, 0.6, 1) * 0.07;
+    this.posarAmbiente(atual, proximo, passa, c[atual].fica, tempo);
 
     // Gira em torno do centro da arcada, não do incisivo.
     this.arcada.position.x += Math.sin(this.arcada.rotation.y) * 2.25 * esc * abreArco;
@@ -423,10 +529,8 @@ export class Cena {
       (1 - lente) * 2.3 + paraEsq * 2,
     );
     this.faceta.rotation.set((1 - lente) * -0.5, (1 - lente) * 1.5, (1 - lente) * 0.35);
-    this.facetaMat.uniformes.uOpacidade.value =
-      faixa(lente, 0, 0.15) * (1 - faixa(paraEsq, 0, 0.5));
-
-    this.facetaMat.uniformes.uBase.value = lerp(0.35, 0.96, suave(lente, 0.8, 1));
+    this.facetaMat.opacity = faixa(lente, 0, 0.15) * (1 - faixa(paraEsq, 0, 0.5));
+    this.facetaMat.transmission = lerp(0.8, 0.12, suave(lente, 0.75, 1));
 
     // Clareamento: a faixa de luz desce do colo até a borda.
     const varre = suave(claro, 0.1, 0.78);
@@ -435,6 +539,10 @@ export class Cena {
     u.uMancha.value = lerp(0.35, 1.15, paraEsq) * (1 - abreArco);
     u.uColo.value = lerp(1.02, 1.6, suave(abreArco, 0.2, 0.8));
     u.uCorte.value = lerp(2.4, 1.4, suave(abreArco, 0.1, 0.6));
+    this.halo.forca.value = u.uFaixaForca.value * paraEsq;
+    this.halo.malha.visible = this.halo.forca.value > 0.01;
+    this.halo.malha.position.set(0, u.uFaixa.value, 0.6);
+    this.halo.malha.rotation.y = -this.arcada.rotation.y;
     this.op.capitulos[3]?.style.setProperty('--clareado', varre.toFixed(3));
 
     const gengiva = suave(abreArco, 0.45, 1);
@@ -444,13 +552,12 @@ export class Cena {
     this.alinhador.visible = veste > 0;
     this.alinhador.position.set(0, (1 - veste) * -2.2, (1 - veste) * 1.4);
     this.alinhador.rotation.x = (1 - veste) * 0.6;
-    this.alinhadorMat.uniformes.uOpacidade.value = faixa(veste, 0, 0.3);
+    this.alinhadorMat.opacity = faixa(veste, 0, 0.3);
   }
 
   private posarFinal(tempo: number) {
     const q = this.quadroAtual();
     const { sx, sy } = this.ponteiro;
-    this.fundo.value.copy(FUNDOS[0]);
     this.arcada.visible = false;
     this.molar.visible = true;
     this.raiz.visible = true;
@@ -459,9 +566,15 @@ export class Cena {
     this.coroa.position.y = 0;
     this.parafuso.visible = false;
     this.pilar.visible = false;
-    this.molar.scale.setScalar(q.estreito ? 1.75 : 1.62 * q.escala);
-    this.molar.position.set(0, 0.15 + Math.sin(tempo * 0.9) * 0.06, 0);
-    this.molar.rotation.set(0.5 + sy * 0.25, tempo * 0.22 + sx * 0.6, 0.16);
+    this.molar.scale.setScalar(q.estreito ? 0.7 : 0.86 * q.escala);
+    this.molar.position.set(0, (q.estreito ? -1.05 : -0.4) + Math.sin(tempo * 0.9) * 0.06, 0);
+    this.alvo.copy(this.molar.position);
+    this.mergulho = 0;
+    this.posarAmbiente(5, 5, 0, 0, tempo);
+    this.capsula.grupo.position.copy(this.molar.position).y -= 0.28 * this.molar.scale.x;
+    this.capsula.grupo.scale.copy(this.molar.scale);
+    this.capsula.posar(0.85, 0, -0.4 + Math.sin(tempo * 0.16) * 0.3 + sx * 0.3);
+    this.molar.rotation.set(0.3 + sy * 0.2, tempo * 0.22 + sx * 0.6, 0.16);
   }
 
   private posicionarEtiquetas() {
@@ -492,6 +605,7 @@ export class Cena {
     this.visivel = false;
     this.pronto = false;
     this.descartar.forEach((d) => d());
+    this.ambiente.destruir();
     this.cena.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       o.geometry.dispose();

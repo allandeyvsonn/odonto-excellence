@@ -1,13 +1,15 @@
 .secao {
   height: 230vh;
   color: var(--claro);
-  background: var(--vinho);
+  background: var(--noite);
 }
 
 .fixo {
   position: sticky;
   top: 0;
+  isolation: isolate;
   display: grid;
+  overflow: clip;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1.5rem clamp(2rem, 5vw, 5rem);
   align-content: center;
@@ -17,8 +19,34 @@
   padding: 5.5rem var(--margem) 2rem;
 }
 
+.ambiente {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(transparent, #000 35%, #000 75%, transparent);
+}
+
+.ambiente img {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  max-width: none;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(46px) brightness(0.5) saturate(1.15);
+}
+
+.ambiente img:last-child {
+  opacity: var(--claro-depois);
+}
+
+.titulo em,
+.titulo strong {
+  display: block;
+}
+
 .titulo {
-  max-width: 8ch;
+  max-width: 9ch;
   font-size: var(--titulo-m);
 }
 
@@ -29,7 +57,8 @@
   width: min(62vw, calc((100svh - 8.5rem) * 1.5346));
   aspect-ratio: 1108 / 722;
   overflow: hidden;
-  border-radius: clamp(1rem, 2.2vw, 2.2rem);
+  border-radius: clamp(0.8rem, 1.4vw, 1.4rem);
+  box-shadow: 0 3rem 6rem -1.5rem rgb(0 0 0 / 75%);
 }
 
 .quadro img {
@@ -50,8 +79,8 @@
   bottom: 1.1rem;
   padding: 0.35rem 0.95rem;
   font-weight: 600;
-  color: var(--tinta);
-  background: var(--claro);
+  color: var(--claro);
+  background: rgb(7 11 11 / 78%);
   border-radius: 99px;
   transition: opacity 0.25s;
 }
@@ -76,7 +105,7 @@
   left: var(--corte);
   width: 3px;
   margin-left: -1.5px;
-  background: var(--claro);
+  background: var(--verde);
 }
 
 .divisor span {
@@ -86,8 +115,8 @@
   display: grid;
   width: 3.5rem;
   height: 3.5rem;
-  color: var(--tinta);
-  background: var(--claro);
+  color: #04211c;
+  background: var(--verde);
   border-radius: 50%;
   transform: translate(-50%, -50%);
   transition: scale 0.3s var(--saida);
@@ -149,7 +178,7 @@
   }
 
   .fixo {
-    position: static;
+    position: relative;
     height: auto;
     min-height: 100svh;
   }

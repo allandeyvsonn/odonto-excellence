@@ -53,6 +53,7 @@ export default function Palco() {
             el,
             peca: el.dataset.etiqueta as Etiqueta['peca'],
           })),
+          raiz,
           reduzido: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         });
         cena = nova;
@@ -89,6 +90,7 @@ export default function Palco() {
       cena?.destruir();
       canvas.remove();
       delete raiz.dataset.palco;
+      delete raiz.dataset.cena;
     };
   }, []);
 

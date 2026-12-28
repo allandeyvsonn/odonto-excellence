@@ -34,8 +34,15 @@
   margin-right: auto;
   font-size: 1.25rem;
   font-weight: 700;
-  font-stretch: 116%;
   letter-spacing: -0.03em;
+}
+
+.marca span {
+  color: var(--verde);
+}
+
+.barra[data-cor='escura'] .marca span {
+  color: var(--verde-escuro);
 }
 
 .links {
@@ -57,8 +64,8 @@
 .agendar {
   padding: 0.62rem 1.25rem;
   font-weight: 600;
-  border: 2px solid currentColor;
-  border-radius: 999px;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
   transition:
     background-color 0.25s,
     color 0.25s;
@@ -98,7 +105,7 @@
   }
 
   .painel {
-    --fundo-menu: var(--vinho);
+    --fundo-menu: radial-gradient(120% 70% at 80% 0%, #0f4a40, transparent), var(--noite);
     position: fixed;
     inset: 0;
     display: flex;
@@ -108,7 +115,6 @@
     padding: 6rem var(--margem) 2.5rem;
     font-size: clamp(2.2rem, 10vw, 3.4rem);
     font-weight: 640;
-    font-stretch: 116%;
     line-height: 1.2;
     letter-spacing: -0.035em;
     background: var(--fundo-menu);
@@ -128,12 +134,8 @@
   }
 
   .painel :global(.botao) {
-    --fundo: var(--rosa);
-    --texto: var(--tinta);
-    --realce: var(--claro);
     margin-top: 1.6rem;
     font-size: 1.1rem;
-    font-stretch: 100%;
     letter-spacing: 0;
   }
 }

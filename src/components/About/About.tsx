@@ -11,7 +11,13 @@ const NUMEROS = [
 export default function About() {
   return (
     <section id="sobre" data-tinta="escura" className={styles.secao}>
-      <h2 className={styles.titulo}>Excelência em cada detalhe do seu sorriso</h2>
+      <div className={styles.sala} aria-hidden="true">
+        <img src="/ambiente/sobre.webp" alt="" width="2000" height="1250" loading="lazy" />
+      </div>
+
+      <h2 className={styles.titulo}>
+        Excelência em cada <em>detalhe</em> <strong>do seu sorriso</strong>
+      </h2>
 
       <div className={styles.texto}>
         <p>
