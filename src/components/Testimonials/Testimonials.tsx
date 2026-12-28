@@ -2,30 +2,27 @@ import { useState } from 'react';
 import { Star } from 'lucide-react';
 import styles from './Testimonials.module.css';
 
-const foto = (id: string) =>
-  `https://images.unsplash.com/${id}?ixlib=rb-4.0.3&auto=format&fit=crop&crop=faces&w=240&h=240&q=80`;
-
 const DEPOIMENTOS = [
   {
     nome: 'Mariana Silva',
     papel: 'Paciente verificada',
     texto:
       'Fiz minhas lentes de contato e o resultado superou todas as expectativas. A equipe é super atenciosa e o ambiente é maravilhoso.',
-    imagem: foto('photo-1438761681033-6461ffad8d80'),
+    imagem: '/pessoas/mariana.webp',
   },
   {
     nome: 'Carlos Eduardo',
     papel: 'Paciente verificado',
     texto:
       'O implante foi muito mais tranquilo do que eu imaginava. Zero dor e a recuperação foi super rápida. Recomendo de olhos fechados!',
-    imagem: foto('photo-1500648767791-00dcc994a43e'),
+    imagem: '/pessoas/carlos.webp',
   },
   {
     nome: 'Ana Paula',
     papel: 'Paciente verificada',
     texto:
       'Uso o alinhador invisível há 6 meses e já vejo muita diferença. O melhor é que ninguém percebe que estou usando aparelho.',
-    imagem: foto('photo-1544005313-94ddf0286df2'),
+    imagem: '/pessoas/ana.webp',
   },
 ];
 
@@ -37,6 +34,8 @@ export default function Testimonials() {
       <img
         className={styles.fundo}
         src="/ambiente/lentes.webp"
+        srcSet="/ambiente/lentes-celular.webp 1000w, /ambiente/lentes.webp 2000w"
+        sizes="100vw"
         alt=""
         width="2000"
         height="1250"
@@ -71,14 +70,7 @@ export default function Testimonials() {
             onClick={() => setAtual(i)}
             className={styles.pessoa}
           >
-            <img
-              src={d.imagem}
-              alt=""
-              width="120"
-              height="120"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-            />
+            <img src={d.imagem} alt="" width="120" height="120" loading="lazy" />
             <span>
               <strong>{d.nome}</strong>
               {d.papel}

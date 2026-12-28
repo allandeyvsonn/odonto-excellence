@@ -12,7 +12,7 @@ const [, , endereco = 'http://localhost:3000', saida = '.', so = ''] = process.a
 const QUADROS = [
   ['abertura', '[data-capitulo]', 0],
   ['implantes', '#implantes', 0.6],
-  ['lentes', '#lentes', 0.98],
+  ['lentes', '#lentes', 0.44],
   ['clareamento', '#clareamento', 0.98],
   ['ortodontia', '#ortodontia', 0.98],
   ['final', '[data-lugar=final]', 0],
@@ -35,7 +35,7 @@ const SO_CANVAS =
         viewport: celular ? { width: tela.width / 2, height: tela.height / 2 } : tela,
         deviceScaleFactor: celular ? 2 : 1,
       });
-      await pagina.goto(endereco);
+      await pagina.goto(`${endereco}/?3d=1`);
       await pagina.waitForFunction(() => document.documentElement.dataset.palco === 'ativo');
       await pagina.addStyleTag({ content: SO_CANVAS });
       await pagina.waitForTimeout(4500);

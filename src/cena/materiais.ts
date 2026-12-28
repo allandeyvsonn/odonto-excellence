@@ -70,13 +70,29 @@ vec3 relevo(vec3 n, vec3 pos, float h) {
   vec3 dx = dFdx(pos), dy = dFdy(pos);
   vec3 r1 = cross(dy, n), r2 = cross(n, dx);
   float det = dot(dx, r1);
-  return normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
+  // Na beirada da silhueta det vai a zero: sem limite, o relevo vira pontos pretos.
+  vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) / max(abs(det), 1e-8);
+  g *= smoothstep(.05, .45, dot(n, normalize(-pos)));
+  return normalize(n - g * min(1., .5 / max(length(g), 1e-5)));
 }`;
 
 const comPosicaoLocal = (vs: string) =>
   vs
     .replace('#include <common>', '#include <common>\nvarying vec3 vLocal;')
     .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;');
+
+/**
+ * Na borda da silhueta o centro do pixel cai fora do triângulo, e cor e normal
+ * extrapoladas viram pontos escuros. `centroid` mantém a leitura dentro dele.
+ */
+const semExtrapolar = (shader: string, etapa: 'vertex' | 'fragment') =>
+  (['color', 'normal'] as const).reduce((texto, nome) => {
+    const trecho = `${nome}_pars_${etapa}` as const;
+    return texto.replace(
+      `#include <${trecho}>`,
+      THREE.ShaderChunk[trecho].replace(/varying vec/g, 'centroid varying vec'),
+    );
+  }, shader);
 
 export interface UniformesEsmalte {
   /** Cor da luz do ambiente, devolvida como contorno. */
@@ -145,8 +161,8 @@ export function criarEsmalte({
       uGola: { value: new THREE.Vector2(...gola) },
       uSol: { value: SOL.clone().normalize() },
     });
-    s.vertexShader = comPosicaoLocal(s.vertexShader);
-    s.fragmentShader = s.fragmentShader
+    s.vertexShader = semExtrapolar(comPosicaoLocal(s.vertexShader), 'vertex');
+    s.fragmentShader = semExtrapolar(s.fragmentShader, 'fragment')
       .replace(
         '#include <common>',
         `#include <common>
@@ -197,6 +213,16 @@ export function criarEsmalte({
           #ifdef USE_CLEARCOAT
             clearcoatNormal = relevo(clearcoatNormal, -vViewPosition, suaveOnda * .7 + fino_ * .4);
           #endif
+        }`,
+      )
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        {
+          // Em ângulo rasante o verniz espelha o escuro de trás e risca a silhueta.
+          float frente = smoothstep(.0, .35, dot(normal, normalize(vViewPosition)));
+          material.clearcoat *= frente;
+          material.specularF90 *= frente;
         }`,
       )
       .replace(

@@ -147,8 +147,8 @@
 
 @keyframes focar {
   from {
-    filter: blur(14px);
-    opacity: 0;
+    filter: blur(10px);
+    opacity: 0.4;
     translate: 0 0.35em;
   }
 }

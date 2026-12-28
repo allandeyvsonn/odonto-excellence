@@ -66,6 +66,8 @@ const suave = (v: number, a: number, b: number) => {
   const t = faixa(v, a, b);
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
+const PORCELANA = new THREE.Color('#d8d2c8');
+const ESMALTE = new THREE.Color('#f4efe6');
 const saida = (t: number) => 1 - (1 - t) ** 4;
 
 export class Cena {
@@ -89,7 +91,7 @@ export class Cena {
   private incisivo!: ReturnType<typeof criarEsmalte>;
   private vizinhos!: ReturnType<typeof criarEsmalte>;
   private faceta!: THREE.Mesh;
-  private facetaMat!: THREE.MeshPhysicalMaterial;
+  private porcelana!: THREE.MeshPhysicalMaterial;
   private alinhador!: THREE.Mesh;
   private alinhadorMat!: THREE.MeshPhysicalMaterial;
   private halo = criarHalo();
@@ -102,6 +104,9 @@ export class Cena {
   private quadro = 0;
   private ultimo = 0;
   private inicio = 0;
+  /** Momento em que a chamada final entrou na tela. */
+  private chegada = 0;
+  private marcados: string[] = [];
   private rolagem = window.scrollY;
   private ponteiro = { x: 0, y: 0, sx: 0, sy: 0 };
   private medidas: { topo: number; altura: number }[] = [];
@@ -122,7 +127,7 @@ export class Cena {
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.transmissionResolutionScale = 0.6;
     this.renderer.shadowMap.enabled = true;
-    this.dpr = Math.min(window.devicePixelRatio, 1.75);
+    this.dpr = Math.min(window.devicePixelRatio, window.innerWidth < 860 ? 1.5 : 1.75);
     this.camera.position.z = DISTANCIA;
 
     const estudio = criarEstudio(this.renderer);
@@ -235,8 +240,16 @@ export class Cena {
       });
     }
 
-    this.facetaMat = criarVidro('#fffaf2', 0.75, 0.25);
-    this.faceta = new THREE.Mesh(p.faceta, this.facetaMat);
+    this.porcelana = criarEsmalte({
+      cor: `#${PORCELANA.getHexString()}`,
+      sulco: '#c9bfae',
+      fundo,
+      gola: [0.2, 1.2],
+      translucido: 0.8,
+    }).material;
+    this.porcelana.transparent = true;
+    this.porcelana.emissive.set('#ffe6c2');
+    this.faceta = new THREE.Mesh(p.faceta, this.porcelana);
     this.faceta.renderOrder = 2;
     this.dentes[0].obj.add(this.faceta);
 
@@ -256,6 +269,8 @@ export class Cena {
   }
 
   definirModo(modo: Modo, visivel: boolean) {
+    if (modo === 'final' && visivel && !(this.modo === 'final' && this.visivel))
+      this.chegada = this.inicio ? (performance.now() - this.inicio) / 1000 : 0;
     this.modo = modo;
     this.visivel = visivel;
     this.medir();
@@ -319,8 +334,8 @@ export class Cena {
 
   /** Reduz a resolução se o aparelho não sustentar a taxa de quadros. */
   private ajustarQualidade(dt: number) {
-    this.lentos = dt > 0.026 ? this.lentos + 1 : Math.max(0, this.lentos - 2);
-    if (this.lentos > 40 && this.dpr > 0.8) {
+    this.lentos = dt > 0.022 ? this.lentos + 1 : Math.max(0, this.lentos - 2);
+    if (this.lentos > 24 && this.dpr > 0.8) {
       this.dpr = Math.max(0.8, this.dpr * 0.8);
       this.lentos = 0;
       if (this.dpr < 1) this.sol.castShadow = false;
@@ -392,8 +407,13 @@ export class Cena {
     const proximo = Math.min(atual + 1, 4);
     const passa = proximo === atual ? 0 : c[proximo].entra;
     this.op.capitulos.forEach((el, i) => {
-      el.style.setProperty('--entra', c[i].entra.toFixed(3));
-      el.style.setProperty('--sai', (i < 4 ? c[i + 1].entra : 0).toFixed(3));
+      const entra = c[i].entra.toFixed(3);
+      const sai = (i < 4 ? c[i + 1].entra : 0).toFixed(3);
+      // Escrever só o que mudou evita recalcular estilo com a página parada.
+      if (this.marcados[i] === entra + sai) return;
+      this.marcados[i] = entra + sai;
+      el.style.setProperty('--entra', entra);
+      el.style.setProperty('--sai', sai);
     });
     this.op.raiz.dataset.cena = String(passa > 0.5 ? proximo : atual);
     const pulo = Math.sin(passa * Math.PI) ** 2;
@@ -455,7 +475,13 @@ export class Cena {
       return;
     }
 
-    const lente = suave(c[2].fica, 0.08, 0.72);
+    // A lente voa até a frente do dente, para alinhada, encosta e se funde a ele.
+    // Com movimento reduzido fica a cena da lente alinhada, a que explica tudo.
+    const lf = this.op.reduzido ? 0.46 : c[2].fica;
+    const voo = 1 - suave(lf, 0, 0.36);
+    const assenta = suave(lf, 0.46, 0.68);
+    const toque = Math.sin(faixa(lf, 0.62, 0.84) * Math.PI);
+    const funde = suave(lf, 0.76, 0.94);
     const claro = c[3].fica;
     const orto = c[4].fica;
     const inc = this.dentes[0];
@@ -478,7 +504,8 @@ export class Cena {
         (1 - entraLente) * ALTURA,
       0,
     );
-    const giroLente = lerp(-0.75, 0.32, lente) + (1 - entraLente) * -1.4;
+    const giroLente =
+      lerp(lerp(-1, -0.5, voo), 0.3, suave(lf, 0.64, 1)) - toque * 0.06 + (1 - entraLente) * -1.4;
     const giroClaro = lerp(giroLente, lerp(0.42, -0.3, claro), paraEsq);
     this.arcada.rotation.set(
       lerp(0.05, lerp(0.26, 0.1, suave(orto, 0, 0.8)), abreArco) + sy * 0.1,
@@ -491,7 +518,7 @@ export class Cena {
       lerp(q.y, q.estreito ? q.y : 0, abreArco) - (1 - entraLente) * ALTURA * 0.5,
       0,
     );
-    const perto = Math.sin(suave(lente, 0.25, 1) * Math.PI) * 0.2 * (1 - paraEsq);
+    const perto = Math.sin(suave(lf, 0.2, 1) * Math.PI) * 0.22 * (1 - paraEsq);
     const varredura = Math.sin(faixa(claro, 0.05, 0.85) * Math.PI) * 0.14 * (1 - abreArco);
     this.mergulho =
       perto + varredura + (passa < 1 && atual > 1 ? pulo * 0.22 : 0) + suave(orto, 0.6, 1) * 0.07;
@@ -520,23 +547,31 @@ export class Cena {
     });
     inc.obj.scale.setScalar(1);
 
-    // Lente de porcelana: vem da câmera e assenta na face do dente.
+    // Lente de porcelana, no espaço do dente: +z é a direção em que ela encaixa.
     const u = this.incisivo.uniformes;
-    this.faceta.visible = lente > 0.001 && paraEsq < 1;
+    const solta = 1 - assenta;
+    const paira = Math.sin(tempo * 1.1) * 0.025 * solta;
+    const adere = suave(lf, 0.66, 0.8);
+    this.faceta.visible = lf > 0 && funde < 1 && paraEsq < 1;
     this.faceta.position.set(
-      (1 - lente) * 0.9,
-      (1 - lente) * 0.25,
-      (1 - lente) * 2.3 + paraEsq * 2,
+      voo * 0.7,
+      voo * 3.2 + paira + adere * 0.05,
+      solta * (q.estreito ? 0.62 : 1.05) + voo * 0.5 - adere * 0.03,
     );
-    this.faceta.rotation.set((1 - lente) * -0.5, (1 - lente) * 1.5, (1 - lente) * 0.35);
-    this.facetaMat.opacity = faixa(lente, 0, 0.15) * (1 - faixa(paraEsq, 0, 0.5));
-    this.facetaMat.transmission = lerp(0.8, 0.12, suave(lente, 0.75, 1));
+    // Enquanto paira, vira de leve para o brilho correr pela face.
+    const brilho = solta * 0.4 * (1 - 1.6 * faixa(lf, 0.32, 0.6));
+    this.faceta.rotation.set(solta * 0.07 + voo * 0.9, voo * -3.4 + brilho, voo * 0.7);
+    // Assentada, encolhe a espessura dela para dentro do dente e some sem contorno.
+    this.faceta.scale.set(1 - adere * 0.15, 1 - adere * 0.06, 1 - adere * 0.06);
+    this.porcelana.opacity = faixa(lf, 0, 0.1) * (1 - funde) * (1 - paraEsq);
+    this.porcelana.color.lerpColors(PORCELANA, ESMALTE, adere);
+    this.porcelana.emissiveIntensity = toque * 0.16;
 
     // Clareamento: a faixa de luz desce do colo até a borda.
     const varre = suave(claro, 0.1, 0.78);
     u.uFaixa.value = lerp(1.2, -0.25, varre);
     u.uFaixaForca.value = Math.sin(varre * Math.PI) ** 0.5 * (1 - abreArco);
-    u.uMancha.value = lerp(0.35, 1.15, paraEsq) * (1 - abreArco);
+    u.uMancha.value = lerp(lerp(0.95, 0, suave(lf, 0.64, 0.78)), 1.15, paraEsq) * (1 - abreArco);
     u.uColo.value = lerp(1.02, 1.6, suave(abreArco, 0.2, 0.8));
     u.uCorte.value = lerp(2.4, 1.4, suave(abreArco, 0.1, 0.6));
     this.halo.forca.value = u.uFaixaForca.value * paraEsq;
@@ -566,15 +601,16 @@ export class Cena {
     this.coroa.position.y = 0;
     this.parafuso.visible = false;
     this.pilar.visible = false;
-    this.molar.scale.setScalar(q.estreito ? 0.7 : 0.86 * q.escala);
-    this.molar.position.set(0, (q.estreito ? -1.05 : -0.4) + Math.sin(tempo * 0.9) * 0.06, 0);
+    // Chega subindo e girando sempre que a seção entra na tela.
+    const falta = this.op.reduzido ? 0 : 1 - saida(faixa(tempo - this.chegada, 0, 1.8));
+    const flutua = Math.sin(tempo * 0.9) * 0.06;
+    this.molar.scale.setScalar((q.estreito ? 0.98 : 1.36 * q.escala) * (1 - falta * 0.25));
+    this.molar.position.set(0, (q.estreito ? -0.75 : -0.3) + flutua - falta * 1.6, 0);
     this.alvo.copy(this.molar.position);
     this.mergulho = 0;
     this.posarAmbiente(5, 5, 0, 0, tempo);
-    this.capsula.grupo.position.copy(this.molar.position).y -= 0.28 * this.molar.scale.x;
-    this.capsula.grupo.scale.copy(this.molar.scale);
-    this.capsula.posar(0.85, 0, -0.4 + Math.sin(tempo * 0.16) * 0.3 + sx * 0.3);
-    this.molar.rotation.set(0.3 + sy * 0.2, tempo * 0.22 + sx * 0.6, 0.16);
+    this.capsula.grupo.visible = false;
+    this.molar.rotation.set(0.24 + sy * 0.2, -0.5 + tempo * 0.22 + sx * 0.6 - falta * 4, 0.12);
   }
 
   private posicionarEtiquetas() {

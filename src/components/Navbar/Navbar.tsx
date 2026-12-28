@@ -14,7 +14,7 @@ const LINKS = [
 export default function Navbar() {
   const [aberto, setAberto] = useState(false);
   const [recolhida, setRecolhida] = useState(false);
-  const [tinta, setTinta] = useState('escura');
+  const [tinta, setTinta] = useState('clara');
 
   // A barra não tem fundo: ela troca de cor conforme o bloco que passa por baixo.
   useEffect(() => {

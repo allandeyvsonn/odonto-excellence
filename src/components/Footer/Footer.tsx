@@ -47,7 +47,7 @@ export default function Footer() {
       </div>
 
       <p className={styles.fim}>
-        <span>
+        <span suppressHydrationWarning>
           &copy; {new Date().getFullYear()} Odonto Excellence. Todos os direitos reservados.
         </span>
         <span>

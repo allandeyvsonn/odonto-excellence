@@ -2,6 +2,36 @@ import { useEffect } from 'react';
 import type { Cena, Etiqueta, Modo } from '../../cena/cena';
 
 /**
+ * O 3D só vale a pena com aceleração de vídeo: sem ela a rolagem engasga, então
+ * ficam os quadros parados e nada do 3D é baixado. `?3d=1` força, para testes.
+ */
+function suporta3D() {
+  if (new URLSearchParams(window.location.search).get('3d') === '1') return true;
+  const rede = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (rede?.saveData) return false;
+  const gl = document
+    .createElement('canvas')
+    .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  if (!gl) return false;
+  // Alguns navegadores não acusam a emulação; o nome do renderizador acusa.
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const placa = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(placa);
+}
+
+/** Espera a página terminar de carregar e o navegador ficar livre. */
+const folga = () =>
+  new Promise<void>((pronto) => {
+    const quandoLivre = () =>
+      'requestIdleCallback' in window
+        ? window.requestIdleCallback(() => pronto(), { timeout: 1200 })
+        : setTimeout(pronto, 200);
+    if (document.readyState === 'complete') quandoLivre();
+    else window.addEventListener('load', quandoLivre, { once: true });
+  });
+
+/**
  * Um único canvas para a página toda. Ele mora no trilho fixo da jornada e, no
  * fim da página, muda para a chamada final. Sem WebGL, as imagens de reserva
  * de cada bloco continuam visíveis (ver `data-palco` em Jornada.module.css).
@@ -43,6 +73,12 @@ export default function Palco() {
     const tamanho = new ResizeObserver(() => cena?.medir());
 
     const iniciar = async () => {
+      await folga();
+      if (desfeito) return;
+      if (!suporta3D()) {
+        raiz.dataset.palco = 'imagens';
+        return;
+      }
       try {
         const { Cena } = await import('../../cena/cena');
         if (desfeito) return;

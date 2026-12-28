@@ -137,13 +137,11 @@
 @keyframes chegar {
   from {
     scale: 1.32;
-    filter: blur(16px);
   }
 
   55%,
   to {
     scale: 1.04;
-    filter: blur(0);
   }
 }
 

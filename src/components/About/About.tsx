@@ -12,7 +12,15 @@ export default function About() {
   return (
     <section id="sobre" data-tinta="escura" className={styles.secao}>
       <div className={styles.sala} aria-hidden="true">
-        <img src="/ambiente/sobre.webp" alt="" width="2000" height="1250" loading="lazy" />
+        <img
+          src="/ambiente/sobre.webp"
+          srcSet="/ambiente/sobre-celular.webp 1000w, /ambiente/sobre.webp 2000w"
+          sizes="100vw"
+          alt=""
+          width="2000"
+          height="1250"
+          loading="lazy"
+        />
       </div>
 
       <h2 className={styles.titulo}>

@@ -44,20 +44,27 @@ export default function BeforeAfter() {
       <div className={`${styles.fixo} grao`}>
         {/* A própria foto, ampliada e fora de foco, ilumina a sala em volta. */}
         <div className={styles.ambiente} aria-hidden="true">
-          <img src="/antes.png" alt="" width="1108" height="722" loading="lazy" />
-          <img src="/depois.png" alt="" width="1108" height="722" loading="lazy" />
+          <img src="/antes.webp" alt="" width="1108" height="722" loading="lazy" />
+          <img src="/depois.webp" alt="" width="1108" height="722" loading="lazy" />
         </div>
         <h2 className={styles.titulo}>
           Resultados <em>reais</em> <strong>dos nossos pacientes</strong>
         </h2>
 
         <div className={styles.quadro}>
-          <img src="/depois.png" alt="Sorriso depois do tratamento" width="1108" height="722" />
           <img
-            src="/antes.png"
+            src="/depois.webp"
+            alt="Sorriso depois do tratamento"
+            width="1108"
+            height="722"
+            loading="lazy"
+          />
+          <img
+            src="/antes.webp"
             alt="Sorriso antes do tratamento"
             width="1108"
             height="722"
+            loading="lazy"
             className={styles.antes}
           />
           <span className={styles.rotuloAntes} data-oculto={posicao < 16}>
