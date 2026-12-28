@@ -1,0 +1,404 @@
+.jornada {
+  position: relative;
+}
+
+.capitulo {
+  --texto: var(--claro);
+  position: relative;
+  height: 270vh;
+  color: var(--texto);
+}
+
+.capitulo:first-child {
+  height: 160vh;
+}
+
+.rosa {
+  --texto: var(--tinta);
+  background: var(--rosa);
+}
+
+.jornada > .rosa {
+  height: 160vh;
+}
+
+.cobalto {
+  background: var(--cobalto);
+}
+
+.vinho {
+  background: var(--vinho);
+}
+
+.gesso {
+  --texto: var(--tinta);
+  background: var(--gesso);
+}
+
+.jade {
+  background: var(--jade);
+}
+
+.cena {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  padding: 6.5rem var(--margem) clamp(2rem, 5vh, 3.75rem);
+}
+
+/* --- Canvas: por cima dos blocos, sem capturar cliques --- */
+
+.trilho {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.palco {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.reserva {
+  /* mesmo enquadramento da cena 3D, para a troca não dar salto */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100svh;
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.esquerda .reserva {
+  left: 70%;
+}
+
+.direita .reserva {
+  left: 30%;
+}
+
+.centro .reserva {
+  width: 133svh;
+}
+
+.capitulo:not(.rosa) .reserva {
+  display: none;
+}
+
+:global([data-palco='imagens']) .capitulo:not(.rosa) .reserva {
+  display: block;
+}
+
+:global([data-palco='ativo']) .reserva {
+  visibility: hidden;
+}
+
+/* --- Abertura: título em diagonal, dente no cruzamento --- */
+
+.abertura {
+  grid-template-rows: auto 1fr auto;
+}
+
+.manchete {
+  display: contents;
+  font-size: clamp(3rem, 8.7vw, 9.4rem);
+  font-weight: 660;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+}
+
+.manchete span:first-child {
+  max-width: 6ch;
+}
+
+.manchete span:last-child {
+  grid-row: 3;
+  grid-column: 1;
+  align-self: end;
+  justify-self: end;
+  max-width: 6ch;
+  text-align: right;
+}
+
+.chamada {
+  z-index: 1;
+  grid-row: 3;
+  grid-column: 1;
+  align-self: end;
+  justify-self: start;
+  max-width: 23rem;
+}
+
+.chamada p {
+  font-size: var(--texto-g);
+  line-height: 1.42;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.6rem;
+  align-items: center;
+  margin-top: 1.7rem;
+}
+
+/* --- Tratamentos --- */
+
+.titulo {
+  font-size: var(--titulo-g);
+}
+
+.corpo {
+  display: grid;
+  gap: 1.7rem;
+  justify-items: start;
+  max-width: 27rem;
+  font-size: var(--texto-g);
+  line-height: 1.45;
+}
+
+.esquerda,
+.direita {
+  align-content: center;
+  gap: 1.7rem;
+}
+
+.esquerda .titulo {
+  max-width: 7.5ch;
+}
+
+.direita {
+  justify-items: start;
+  padding-left: 56%;
+}
+
+.direita .titulo {
+  max-width: 8.5ch;
+}
+
+.centro {
+  grid-template-rows: auto 1fr auto;
+}
+
+.centro .titulo {
+  justify-self: center;
+  text-align: center;
+}
+
+.centro .corpo {
+  grid-row: 3;
+  grid-template-columns: 1fr auto;
+  gap: 1rem 4rem;
+  align-items: end;
+  width: 100%;
+  max-width: none;
+  padding-right: 4.5rem;
+}
+
+.centro .corpo p {
+  max-width: 27rem;
+}
+
+/* Etiquetas das partes do implante, posicionadas pela cena 3D */
+
+.etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  padding-left: 4.6rem;
+  color: var(--claro);
+  opacity: 0;
+  will-change: transform;
+}
+
+.etiqueta::before {
+  position: absolute;
+  top: 0;
+  left: 0.4rem;
+  width: 3.6rem;
+  height: 2px;
+  content: '';
+  background: currentColor;
+}
+
+.etiqueta strong,
+.etiqueta span {
+  display: block;
+  line-height: 1.25;
+  transform: translateY(-0.68em);
+}
+
+.etiqueta strong {
+  font-size: 1.2rem;
+  font-weight: 640;
+}
+
+.etiqueta span {
+  max-width: 13ch;
+  font-size: 0.95rem;
+}
+
+/* Escala de cor: o marcador anda junto com a faixa de luz */
+
+.escala {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.35rem;
+  width: min(100%, 21rem);
+  padding-bottom: 1rem;
+}
+
+.escala span {
+  height: 3.7rem;
+  border-radius: 0.55rem 0.55rem 1.1rem 1.1rem;
+}
+
+.escala i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - 1.75rem) / 6);
+  height: 5px;
+  background: var(--tinta);
+  border-radius: 99px;
+  transform: translateX(calc((500% + 1.75rem) * var(--clareado, 1)));
+}
+
+/* --- Celular: peça em cima, texto embaixo --- */
+
+@media (max-width: 859px) {
+  .capitulo {
+    height: 230vh;
+  }
+
+  .cena {
+    padding-top: 5.5rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .abertura {
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .manchete {
+    font-size: clamp(2.6rem, 13.4vw, 6rem);
+  }
+
+  .manchete span:first-child,
+  .manchete span:last-child {
+    max-width: 9ch;
+  }
+
+  .manchete span:last-child {
+    grid-row: 3;
+    padding-bottom: 1.2rem;
+  }
+
+  .chamada {
+    grid-row: 4;
+    max-width: 34rem;
+  }
+
+  .acoes {
+    margin-top: 1.2rem;
+  }
+
+  .reserva,
+  .esquerda .reserva,
+  .direita .reserva {
+    top: 33%;
+    left: 50%;
+    width: 66svh;
+  }
+
+  .abertura .reserva {
+    top: 38.5%;
+    width: 54svh;
+  }
+
+  .centro .reserva {
+    width: 125vw;
+  }
+
+  .esquerda,
+  .direita,
+  .centro {
+    grid-template-rows: none;
+    gap: 0.9rem;
+    align-content: end;
+    padding-left: var(--margem);
+  }
+
+  .titulo,
+  .esquerda .titulo,
+  .direita .titulo {
+    max-width: none;
+    font-size: clamp(2.1rem, 9.4vw, 3.8rem);
+  }
+
+  .corpo {
+    gap: 1rem;
+  }
+
+  .centro .titulo {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .centro .corpo {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-right: 0;
+  }
+
+  .escala span {
+    height: 2.4rem;
+  }
+
+  .etiqueta {
+    padding-left: 2.1rem;
+  }
+
+  .etiqueta::before {
+    width: 1.4rem;
+  }
+
+  .etiqueta strong {
+    font-size: 0.95rem;
+  }
+
+  .etiqueta span {
+    max-width: 11ch;
+    font-size: 0.8rem;
+  }
+}
+
+/* Celular deitado / janelas muito baixas */
+@media (max-height: 560px) and (min-width: 860px) {
+  .manchete {
+    font-size: 6rem;
+  }
+
+  .titulo {
+    font-size: 3rem;
+  }
+}
+
+/* Sem trechos presos: cada bloco mostra direto o resultado final */
+@media (prefers-reduced-motion: reduce) {
+  .capitulo,
+  .jornada > .rosa {
+    height: 115vh;
+  }
+}

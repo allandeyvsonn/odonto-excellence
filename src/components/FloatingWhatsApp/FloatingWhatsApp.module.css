@@ -1,22 +1,24 @@
-.floatingBtn {
+.flutuante {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
-  width: 60px;
-  height: 60px;
-  background-color: #25d366;
-  color: white;
+  right: clamp(1rem, 1.6vw, 1.6rem);
+  bottom: clamp(1rem, 1.6vw, 1.6rem);
+  z-index: 40;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--tinta);
+  background: var(--claro);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
-  z-index: 99;
-  cursor: pointer;
+  box-shadow: 0 0.6rem 1.6rem -0.5rem rgb(53 6 22 / 45%);
+  scale: 0;
+  transition: scale 0.35s var(--saida);
+  place-items: center;
 }
 
-@media (min-width: 768px) {
-  .floatingBtn {
-    display: none;
-  }
+.flutuante[data-livre='true'] {
+  scale: 1;
+}
+
+.flutuante[data-livre='true']:hover {
+  scale: 1.1;
 }

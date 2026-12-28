@@ -1,142 +1,78 @@
-import { useState, useRef, useEffect, type MouseEvent, type TouchEvent } from 'react';
-import { ChevronLeft, ChevronRight, ChevronsLeftRight } from 'lucide-react';
-import { gsap } from '../../lib/gsap';
-import { useScrollTimeline } from '../../hooks/useScrollTimeline';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ChevronsLeftRight } from 'lucide-react';
 import styles from './BeforeAfter.module.css';
 
 export default function BeforeAfter() {
-  const [sliderPosition, setSliderPosition] = useState(50);
-  const [isDragging, setIsDragging] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const instructionRef = useRef<HTMLDivElement>(null);
+  const secao = useRef<HTMLElement>(null);
+  const [posicao, setPosicao] = useState(50);
+  const assumido = useRef(false);
 
-  const handleMove = (clientX: number) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
-    const percent = Math.max(0, Math.min((x / rect.width) * 100, 100));
-    setSliderPosition(percent);
-  };
-
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    handleMove(e.clientX);
-  };
-
-  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    handleMove(e.touches[0].clientX);
-  };
-
+  // O scroll arrasta o divisor de "antes" para "depois" até a pessoa pegar nele.
   useEffect(() => {
-    const handleMouseUp = () => setIsDragging(false);
-
-    window.addEventListener('mouseup', handleMouseUp);
-    window.addEventListener('touchend', handleMouseUp);
-
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let quadro = 0;
+    const atualizar = () => {
+      quadro = 0;
+      const el = secao.current;
+      if (!el || assumido.current) return;
+      const { top, height } = el.getBoundingClientRect();
+      const curso = Math.max(height - window.innerHeight, 1);
+      const t = Math.min(Math.max((-top / curso - 0.08) / 0.8, 0), 1);
+      setPosicao(94 - t * 88);
+    };
+    const rolar = () => {
+      quadro ||= requestAnimationFrame(atualizar);
+    };
+    atualizar();
+    window.addEventListener('scroll', rolar, { passive: true });
+    window.addEventListener('resize', rolar);
     return () => {
-      window.removeEventListener('mouseup', handleMouseUp);
-      window.removeEventListener('touchend', handleMouseUp);
+      cancelAnimationFrame(quadro);
+      window.removeEventListener('scroll', rolar);
+      window.removeEventListener('resize', rolar);
     };
   }, []);
 
-  const sectionRef = useScrollTimeline((tl) => {
-    gsap.set(badgeRef.current, { scale: 0 });
-    gsap.set(sliderRef.current, { scale: 0.95 });
-
-    tl.to(badgeRef.current, {
-      opacity: 1,
-      scale: 1,
-      duration: 0.5,
-      ease: 'back.out(1.7)',
-    });
-    tl.to(
-      sliderRef.current,
-      {
-        opacity: 1,
-        scale: 1,
-        duration: 0.5,
-        ease: 'power2.out',
-      },
-      '+=0.15',
-    );
-    tl.to(
-      instructionRef.current,
-      {
-        opacity: 1,
-        duration: 0.35,
-        ease: 'power2.out',
-      },
-      '+=0.1',
-    );
-  });
-
   return (
-    <section
-      id="resultados"
-      ref={sectionRef}
-      className={styles.beforeAfter}
-      style={{ scrollSnapAlign: 'start' }}
-    >
-      <div className={styles.container}>
-        <div ref={badgeRef} className={`${styles.header} anim-hidden`}>
-          <div className={styles.badge}>
-            <span className={styles.badgeDot} />
-            <span>Resultados reais dos nossos pacientes</span>
+    <section id="resultados" ref={secao} data-tinta="clara" className={styles.secao}>
+      <div className={styles.fixo}>
+        <h2 className={styles.titulo}>Resultados reais dos nossos pacientes</h2>
+
+        <div className={styles.quadro} style={{ '--corte': `${posicao}%` } as CSSProperties}>
+          <img src="/depois.png" alt="Sorriso depois do tratamento" width="1108" height="722" />
+          <img
+            src="/antes.png"
+            alt="Sorriso antes do tratamento"
+            width="1108"
+            height="722"
+            className={styles.antes}
+          />
+          <span className={styles.rotuloAntes} data-oculto={posicao < 16}>
+            Antes
+          </span>
+          <span className={styles.rotuloDepois} data-oculto={posicao > 82}>
+            Depois
+          </span>
+          <div className={styles.divisor} aria-hidden="true">
+            <span>
+              <ChevronsLeftRight size={24} />
+            </span>
           </div>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={Math.round(posicao)}
+            aria-label="Comparar antes e depois"
+            aria-valuetext={`${Math.round(posicao)}% da imagem de antes`}
+            onChange={(e) => {
+              assumido.current = true;
+              setPosicao(Number(e.target.value));
+            }}
+          />
         </div>
 
-        <div
-          ref={(el) => {
-            sliderRef.current = el;
-            containerRef.current = el;
-          }}
-          className={`${styles.sliderContainer} anim-hidden`}
-          onMouseMove={handleMouseMove}
-          onTouchMove={handleTouchMove}
-        >
-          <div className={styles.imageWrapper}>
-            <img
-              src="/depois.png"
-              alt="Depois do tratamento"
-              className={styles.image}
-              loading="lazy"
-            />
-            <div className={styles.labelAfter}>Depois</div>
-          </div>
-
-          <div
-            className={styles.imageWrapperBefore}
-            style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
-          >
-            <img
-              src="/antes.png"
-              alt="Antes do tratamento"
-              className={styles.image}
-              loading="lazy"
-            />
-            <div className={styles.labelBefore}>Antes</div>
-          </div>
-
-          <div
-            className={styles.sliderHandle}
-            style={{ left: `${sliderPosition}%` }}
-            onMouseDown={() => setIsDragging(true)}
-            onTouchStart={() => setIsDragging(true)}
-          >
-            <div className={styles.sliderButton}>
-              <ChevronLeft size={16} />
-              <ChevronRight size={16} />
-            </div>
-          </div>
-        </div>
-
-        <div ref={instructionRef} className={`${styles.instruction} anim-hidden`}>
-          <ChevronsLeftRight size={14} className={styles.instructionIcon} />
-          <span>Arraste para comparar antes e depois</span>
-        </div>
+        <p className={styles.dica}>Arraste para comparar antes e depois</p>
       </div>
     </section>
   );

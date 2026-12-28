@@ -6,8 +6,9 @@ A premium dental clinic landing page built with modern web technologies. Showcas
 
 - **Framework:** React 19 with TypeScript
 - **Build Tool:** Vite 6
-- **Styling:** Tailwind CSS v4 + CSS Modules
-- **Animation:** Framer Motion (motion/react)
+- **3D:** Three.js, one real-time scene driven by scroll (lazy-loaded)
+- **Styling:** CSS Modules
+- **Typeface:** Mona Sans (self-hosted via Fontsource)
 - **Icons:** Lucide React
 - **Language:** Portuguese (Brazilian)
 
@@ -42,30 +43,31 @@ The optimized build is generated in the `dist/` directory.
 
 ```
 src/
+├── cena/                # 3D scene
+│   ├── cena.ts          # Scroll choreography, camera framing, render loop
+│   ├── materiais.ts     # Enamel, titanium, clear aligner and studio lighting
+│   └── modelos.ts       # GLB loading
 ├── components/
-│   ├── Navbar/          # Navigation header with scroll detection
-│   ├── Hero/            # Full-viewport hero section with parallax
-│   ├── Services/        # Dental treatments offered
-│   ├── BeforeAfter/     # Before/after photo gallery
-│   ├── About/           # Clinic information
-│   ├── Testimonials/    # Patient reviews
-│   ├── FAQ/             # Q&A accordion with schema markup
-│   ├── FinalCTA/        # Conversion call-to-action
-│   ├── Footer/          # Footer links and info
-│   └── FloatingWhatsApp/ # Floating WhatsApp button
-├── App.tsx              # Main app component with loading screen
-├── index.css            # Global styles and CSS variables
-└── main.tsx             # Entry point
+│   ├── Palco/           # Mounts the single canvas and moves it between sections
+│   ├── Jornada/         # Hero + the four treatments
+│   ├── BeforeAfter/     # Before/after comparison
+│   ├── About/ Testimonials/ FAQ/ FinalCTA/ Footer/ Navbar/ FloatingWhatsApp/
+├── conteudo.ts          # Contact links and chapter colors
+└── index.css            # Design tokens and base styles
+scripts/modelos/         # Python that generates the 3D geometry
+public/modelos/          # Generated GLB + fallback images
 ```
 
-## Features
+## The 3D scene
 
-- **Responsive Design:** Mobile-first, fully responsive layout
-- **Dark Editorial Aesthetic:** Premium, minimalist design with luxury appeal
-- **SEO Optimized:** Structured data (JSON-LD), Open Graph, canonical URLs
-- **Fast Loading:** Optimized with Vite and code splitting
-- **Interactive Components:** Smooth animations and scroll-triggered effects
-- **Multi-language:** Portuguese (pt-BR) with proper locale tags
+One canvas stays fixed while colored blocks scroll behind it, and each block changes what
+happens to the tooth: the root gives way to an implant, a porcelain veneer seats on an incisor,
+a band of light whitens it, and it joins an arch that straightens before the aligner fits.
+
+- To change timing, edit the `suave(progress, start, end)` calls in `src/cena/cena.ts`.
+- To change the shapes, edit `scripts/modelos/gerar_dentes.py` and run `scripts/modelos/gerar.sh`.
+- With `prefers-reduced-motion`, each block shows its final state with no scroll animation.
+- Without WebGL, the images in `public/modelos/*.webp` are shown instead.
 
 ## Available Scripts
 

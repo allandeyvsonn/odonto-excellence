@@ -1,95 +1,164 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&family=Playfair+Display:ital,wght@1,700&display=swap');
-
 :root {
-  --color-primary: #00c4a1;
-  --color-primary-dark: #00a387;
-  --color-primary-light: #e0f9f5;
-  --color-text: #1a1a2e;
-  --color-text-light: #4a4a5a;
-  --color-background: #ffffff;
-  --color-background-alt: #f8f9fa;
-  --color-gold: #c9a84c;
-  --font-heading: 'Inter', sans-serif;
-  --font-body: 'DM Sans', sans-serif;
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-full: 9999px;
-  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
-  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  --rosa: #e98591;
+  --cobalto: #1f35c4;
+  --vinho: #4a0c22;
+  --gesso: #f3c550;
+  --jade: #0a6b66;
+  --porcelana: #f6f7fb;
+  --lilas: #dbe1ff;
+
+  --tinta: #350616;
+  --claro: #ffffff;
+
+  --fonte: 'Mona Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --margem: clamp(1.25rem, 4.2vw, 4.5rem);
+
+  --titulo-g: clamp(2.6rem, 5.4vw, 5.6rem);
+  --titulo-m: clamp(2.1rem, 3.9vw, 3.9rem);
+  --texto-g: clamp(1.06rem, 0.55vw + 0.9rem, 1.35rem);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
-  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
 body {
-  font-family: var(--font-body);
-  color: var(--color-text);
-  background-color: var(--color-background);
-  line-height: 1.6;
-  overflow-x: hidden;
+  font-family: var(--fonte);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--tinta);
+  background: var(--porcelana);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
 h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-heading);
-  line-height: 1.2;
-  font-weight: 700;
-  color: var(--color-text);
+h3 {
+  font-weight: 640;
+  font-stretch: 116%;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {
-  text-decoration: none;
   color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
 }
 
 button {
-  cursor: pointer;
-  border: none;
+  font: inherit;
+  color: inherit;
   background: none;
-  font-family: inherit;
+  border: 0;
+  cursor: pointer;
 }
 
 img {
-  max-width: 100%;
-  height: auto;
   display: block;
+  max-width: 100%;
 }
 
-.glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+::selection {
+  color: var(--claro);
+  background: var(--cobalto);
 }
 
-.anim-hidden {
-  opacity: 0;
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* Botão principal: gota de verniz que se espalha a partir do cursor/teclado. */
+.botao {
+  --fundo: var(--tinta);
+  --texto: var(--claro);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3.4rem;
+  padding: 0.75rem 1.7rem;
+  overflow: hidden;
+  isolation: isolate;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--texto);
+  background: var(--fundo);
+  border-radius: 999px;
+}
+
+.botao::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background: var(--realce, var(--cobalto));
+  border-radius: inherit;
+  clip-path: circle(0 at 50% 120%);
+  transition: clip-path 0.5s var(--saida);
+}
+
+.botao:hover::before,
+.botao:focus-visible::before {
+  clip-path: circle(140% at 50% 120%);
+}
+
+.botao:active {
+  transform: scale(0.98);
+}
+
+.link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: text-underline-offset 0.25s var(--saida);
+}
+
+.link:hover {
+  text-underline-offset: 0.18em;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
